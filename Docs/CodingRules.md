@@ -66,7 +66,10 @@ How it is checked:
 - Shared HLSL in `.hlsl` include files, used by both compute shaders and blade shaders: one unpack of the packed blade, one hash, one rank test.
 - Shader properties and globals: `_PascalCase`. Kernels have descriptive names (`CullClusters`, `PlaceTerrainPoints`), never `CSMain`.
 - Thread group sizes are constants defined in one HLSL file and mirrored in C#, checked by a unit test.
-- Few keywords: global uniforms and branches on uniforms instead (debug views use one global value, 12.2).
+- **Shader options** (design 10.2):
+  - debug views and cheap toggles: a branch on a global value, no keyword (debug views use one global value, 12.2);
+  - a feature that costs when it is on: a local keyword, `multi_compile_local` or `shader_feature_local`, **declared for all stages** (no `_vertex` or `_fragment` suffix) and tested with `if (KEYWORD)`, **never `#if` or `#ifdef`**. It then works both as variants and, with a Shader Build Settings override, as a dynamic branch;
+  - after adding an override, check that the keyword became dynamic (`LocalKeyword.isDynamic`): Unity keeps an incompatible shader as variants without a warning (UnityConcepts: Shader keywords).
 - `half` where precision allows (colours, wind weights), `float` for positions.
 - Every `GraphicsBuffer` and `RenderTexture` gets a `name` (visible in RenderDoc/PIX). Every GPU pass is inside a `ProfilingScope` named like the HUD row.
 - All GPU resources are created at startup and released in `OnDisable`/`Dispose`. A play-mode smoke test checks for leaks after unload.

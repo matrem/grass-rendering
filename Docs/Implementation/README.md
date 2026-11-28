@@ -41,4 +41,4 @@ Status values: Not started, In progress, Done, Blocked (with the reason).
 - No GPU readback in the steady-state frame. Exceptions: blocking readback in tests, and the non-blocking debug stats readback (design 12.1).
 - All GPU buffers allocated at startup from the quality tier and released in `OnDisable`; checked for leaks.
 - No per-frame managed allocations (`Docs/CodingRules.md`, section 3).
-- Few shader keywords; feature toggles as global uniforms where possible.
+- Few shader keywords: debug views and cheap toggles branch on global values; a costly feature is a local keyword tested with `if (KEYWORD)`, built as variants or as a dynamic branch per build profile (design 10.2).

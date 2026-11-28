@@ -30,7 +30,7 @@ Before any work, read these documents:
 - **Zero managed allocation per frame** (no `new`, LINQ, strings, capturing lambdas, boxing in per-frame code). Every per-frame entry point has an `Is.Not.AllocatingGCMemory()` test.
 - No GPU readback in the frame (exceptions: tests, and the non-blocking debug stats readback of design 12.1).
 - No per-frame managed allocations; GPU buffers allocated at startup from the quality tier and released in `OnDisable`.
-- Few shader keywords: prefer global uniforms. Hand-written HLSL, no alpha clipping on blades. Every scatter shader has `UniversalForward`, `ShadowCaster`, `DepthOnly`, `DepthNormals` and `MotionVectors` passes.
+- Few shader keywords: debug views and cheap toggles branch on global values; a costly feature is a local keyword declared for all stages and tested with `if (KEYWORD)`, never `#if`, so it can be built as variants or as a dynamic branch (design 10.2). Hand-written HLSL, no alpha clipping on blades. Every scatter shader has `UniversalForward`, `ShadowCaster`, `DepthOnly`, `DepthNormals` and `MotionVectors` passes.
 - Every new feature comes with its debug support (HUD values, debug view or control, design 12.1/12.2).
 - `public` only for what a user of the package needs; everything else `internal` (spike code excepted).
 - Write code and documents for a maintainer who knows C# and Unity basics but not SRP, BRG or compute shaders: a `///` summary on every type (role, owner, lifetime, when it runs), numbered steps in per-frame methods, comments where an effect happens later or on the GPU, and Unity APIs explained in `Documentation~/Internals/UnityConcepts.md` (CodingRules 6). Never assume an API is understood at first sight.

@@ -46,6 +46,7 @@ Packages/com.gaiagames.scatter/        The scatter system, as an embedded packag
 Assets/
   Prototype/                           Assembly Prototype: FlyCamera
   Prototype/Editor/                    Assembly Prototype.Editor: PrototypeBuild, SpikeSceneBuilder
+  Prototype/Editor/Experiments/        One-off Unity behaviour checks (ShaderBranchingExperiment and its test shaders)
   Scenes/Bootstrap.unity               First scene of the build
   Scenes/Spike_Draw.unity              Phase 1 BRG draw spike, second scene of the build
   Settings/                            URP assets (PC_RPAsset, PC_Renderer), volume profiles
@@ -106,6 +107,8 @@ An arrow "A → B" means "B references A".
 | Right mouse button | Look around |
 | Shift | Move faster (x5) |
 | Mouse wheel | Change the base speed (0.5 to 500 m/s) |
+
+**Experiments** (`Assets/Prototype/Editor/Experiments`): checks of Unity behaviour the package relies on, run again after a Unity upgrade. `ShaderBranchingExperiment` tests how shader keywords build as variants and as dynamic branches with a Shader Build Settings override (results in the [Unity concepts](../Packages/com.gaiagames.scatter/Documentation~/Internals/UnityConcepts.md#shader-keywords)). Run it with the Editor closed: `-batchmode -executeMethod Prototype.Editor.Experiments.ShaderBranchingExperiment.Run`; it changes the Shader Build Settings during the run, restores them, and writes `Logs/ShaderBranchingExperiment.txt`. Unity then rewrites `ProjectSettings/GraphicsSettings.asset` with the same content and other line endings: undo that with `git checkout -- ProjectSettings/GraphicsSettings.asset`.
 
 **Measurements** (`Docs/Measurements`): the benchmark CSVs and probe reports of Phase 1 and 1b, each folder with a README of how they were made.
 

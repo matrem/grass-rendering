@@ -8,6 +8,7 @@ Part of the [implementation plan](README.md) (progress, rules, how the plan is k
 3. [ ] 10-minute loop of the open-world path: GPU memory and GC allocation must not grow.
 4. [ ] Tune: chunk/cluster sizes, ring distances, LOD distances, blade widths, generation budget, block pool sizes, depth priming on/off (8.1), number of cascades receiving near casters.
 5. [ ] RenderDoc/PIX: rasterisation and shadow cost, compute timings, memory.
+   - Shader options (design 10.2): for each costly feature keyword of the blade shader, GPU time and register count (occupancy) built as variants and as a dynamic branch, with the feature on and off. Also the cost of the debug view branch against a shader without it. Gives the Shader Build Settings of each build profile.
 6. [ ] Optional experiments of design section 14, only if the profile points to them.
 
 **Exit:** results table against every metric of design 12 (speed, stability, correctness), recommended settings per tier, backend decision.

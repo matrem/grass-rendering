@@ -405,7 +405,9 @@ The cost is **vertex and triangle work on many tiny triangles**, not pixels nor 
 ### 10.2 Rules
 - No GPU readback in the steady-state frame (only exception: the non-blocking debug stats readback of 12.1).
 - No per-frame allocation; buffers sized at startup from the quality tier.
-- Few shader keywords.
+- Few shader keywords, each with a reason:
+  - **Debug views and cheap toggles** are branches on a global value, with no keyword. Every vertex and pixel of a draw takes the same path, so the branch costs little, and switching never loads a shader variant.
+  - **A feature that costs when it is on** (more maths, more texture reads, more registers) is a local keyword, declared for all stages and tested with `if (KEYWORD)`, never `#if`. The same code then builds as shader variants or, with a Shader Build Settings override, as a dynamic branch with no variants. Which one each build profile uses is chosen from a measurement (Phase 9): a dynamic branch keeps the registers of its heavier side even when it is off.
 
 ---
 
@@ -548,6 +550,7 @@ References without a link are from memory: verify exact titles before quoting th
 | Every layer has mesh LODs, a density curve with widening, and a shadow mode; Blade layers cast from LOD0 only by default; limiting casters to the first cascades is a quality-tier option | Phase 1b: the cost is vertex and triangle work. The density curve halves it, LOD0-only casters cut the shadow pass from 1.7 to 0.25 ms on 0.86M visible blades, widening costs 0.07 ms; an Object layer without limits cost 4 ms. The cascade limit saves 0.12 ms and can drop shadows: kept for lower hardware, tested with the full system. | 6.2, 6.4, 7, 10.1 |
 | Upscaling: URP STP; DLSS not assumed | STP is built into URP. | 8.5 |
 | Debug HUD, views and controls are part of the design | GPU-driven work is invisible without them. | 12.1, 12.2 |
+| Shader options: debug views and cheap toggles branch on global values; costly features are local keywords tested with `if (KEYWORD)`, built as variants or dynamic branches per build profile | Keywords multiply the variants of five passes (build time, memory, stripping risk, runtime hitches); a branch keeps the registers of its heavier side. Unity 6000.6 test: an `if (KEYWORD)` keyword works as variants and, with a Shader Build Settings override, as a dynamic branch in the Editor too; an `#ifdef` shader silently keeps its variants under the override; a keyword declared for one stage only does not compile when tested with `if` in the other stage. | 10.2 |
 
 ### 16.2 Open items
 | Item | Resolved by |
