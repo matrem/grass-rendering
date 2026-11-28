@@ -1,6 +1,9 @@
 // Phase 1 spike: placement of test instances, per-instance cull into a visible list with regions,
 // and draw arguments for every draw type (Implementation Phase 1, design 6.2 and 6.3).
 // Driven by SpikeCuller.cs. The real cull of Phase 2 works per cluster, not per instance.
+// Every frame, SpikeCuller records, in this order: ResetSpikeCounters, CullSpikeInstances once per layer (blades,
+// then rocks), FinalizeSpikeArgs. The GPU runs dispatches in order, so each kernel sees the writes of the previous one.
+// Kernel parameters (the globals below) are set per dispatch by SpikeCuller through the command buffer.
 
 #pragma kernel PlaceSpikeInstances
 #pragma kernel ResetSpikeCounters
@@ -61,6 +64,9 @@ uint GetInstanceIndex(uint3 groupId, uint groupIndex)
     return (groupId.y * _SpikeDispatchWidthGroups + groupId.x) * SPIKE_THREAD_GROUP_SIZE + groupIndex;
 }
 
+// PlaceSpikeInstances (startup, SpikeCuller.RecordPlacement): spreads the test instances evenly over the area.
+// Thread: one per instance (2D dispatch). Reads: _SpikeInstanceCount, _SpikePlacementArea, _SpikePlacementSeed.
+// Writes: _SpikeInstancesOut[index] = position (y = 0) and yaw.
 [numthreads(SPIKE_THREAD_GROUP_SIZE, 1, 1)]
 void PlaceSpikeInstances(uint3 groupId : SV_GroupID, uint groupIndex : SV_GroupIndex)
 {
@@ -77,6 +83,8 @@ void PlaceSpikeInstances(uint3 groupId : SV_GroupID, uint groupIndex : SV_GroupI
     _SpikeInstancesOut[index] = float4(positionXZ.x, 0.0, positionXZ.y, yaw);
 }
 
+// ResetSpikeCounters (every frame, first, SpikeCuller.RecordReset): design 6.2 step 0.
+// Thread: one per counter. Writes: _SpikeCounters[i] = 0 (every region counter and the overflow counter).
 [numthreads(SPIKE_THREAD_GROUP_SIZE, 1, 1)]
 void ResetSpikeCounters(uint3 dispatchId : SV_DispatchThreadID)
 {
@@ -99,6 +107,13 @@ bool IsInFrustum(float3 position, float radius)
     return inside;
 }
 
+// CullSpikeInstances (every frame, once per layer, SpikeCuller.RecordCull): design 6.2 steps 1 to 3, per instance.
+// Thread: one per instance of the layer (2D dispatch); the threads of a group share two counters (one per LOD) in
+// group shared memory, so the group makes one atomic add per LOD on the region counter instead of one per instance.
+// Reads: _SpikeInstances, _SpikeRegions, the view (_SpikeFrustumPlanes, _SpikeCameraPosition), the layer settings
+// (distances, regions, bounding radius, density falloff and curve).
+// Writes: the index of each kept instance into its region of _SpikeVisibleList; _SpikeCounters (entries requested
+// per region, and the entries skipped when a region is full).
 [numthreads(SPIKE_THREAD_GROUP_SIZE, 1, 1)]
 void CullSpikeInstances(uint3 groupId : SV_GroupID, uint groupIndex : SV_GroupIndex)
 {
@@ -163,7 +178,11 @@ void CullSpikeInstances(uint3 groupId : SV_GroupID, uint groupIndex : SV_GroupIn
     }
 }
 
-// One thread per draw: instance count from the region counter, then padding for K blades per instance.
+// FinalizeSpikeArgs (every frame, after the culls, SpikeCuller.RecordFinalize): the draw arguments of every draw.
+// Thread: one per draw. Reads: _SpikeDraws (region, draw type, elements per instance, K), _SpikeRegions,
+// _SpikeCounters. Writes: 5 uints per draw into _SpikeArgs (the indirect draw arguments the draws of both backends
+// read), and SPIKE_EMPTY_ENTRY padding after the last blade of a K-blade draw in _SpikeVisibleList.
+// Disabled draws get their arguments too: the cull does not know which draws are selected.
 [numthreads(SPIKE_THREAD_GROUP_SIZE, 1, 1)]
 void FinalizeSpikeArgs(uint3 dispatchId : SV_DispatchThreadID)
 {

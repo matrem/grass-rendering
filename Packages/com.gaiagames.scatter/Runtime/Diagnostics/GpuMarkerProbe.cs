@@ -14,6 +14,9 @@ namespace Scatter.Diagnostics
     /// every marker of the Render category or flagged for GPU sampling, records a number of frames, and reports the
     /// markers with GPU time and their average. Used to choose the marker names of <see cref="UrpPassTimings"/>, which
     /// differ between the Editor and players. Diagnostic tool: allocates when it starts and when it reports.
+    /// Use: <see cref="Start"/> once the frame has rendered, <see cref="Sample"/> once per frame for some frames, then
+    /// <see cref="Report"/> or <see cref="WriteReport"/>, and <see cref="IDisposable.Dispose"/>. Run it again after a
+    /// Unity or URP upgrade (UnityConcepts: Profiler recorders).
     /// </summary>
     public sealed class GpuMarkerProbe : IDisposable
     {

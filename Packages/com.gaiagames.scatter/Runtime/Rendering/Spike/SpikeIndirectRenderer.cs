@@ -7,6 +7,9 @@ namespace Scatter.Rendering.Spike
     /// Phase 1 spike baseline backend (design 6.3): the same draws as <see cref="SpikeBrgRenderer"/>, submitted every
     /// frame with Graphics.RenderMeshIndirect, RenderPrimitivesIndirect and RenderPrimitivesIndexedIndirect. The shaders
     /// read the visible list through the material (non-DOTS path of SpikeVisibleEntry.hlsl). Submitting does not allocate.
+    /// Owner: <see cref="ScatterSpikeSystem"/>, which adds the draws at startup and calls <see cref="Submit"/> from
+    /// its Tick, every frame, while this backend is selected. A Graphics.Render*Indirect call only queues the draw for
+    /// the cameras of the current frame: Unity draws it later, during rendering (UnityConcepts: Indirect draws).
     /// </summary>
     public sealed class SpikeIndirectRenderer
     {

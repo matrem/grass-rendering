@@ -59,10 +59,10 @@ Terms are grouped by theme. The section in brackets gives the details.
 **GPU data**
 | Term | Definition |
 |---|---|
-| **Blade record** | The 16 bytes describing one blade: position, normal, rank, size, rotation, variant. Written at generation, read by the vertex shader. (5.5) |
-| **Arena** | One large GPU buffer per layer, holding the blade records of all blocks of that layer. (5.4) |
-| **Block** | The part of the arena holding the blade records of one (chunk, layer, ground source). Comes in a few fixed sizes ("block classes"). (5.4) |
-| **Cluster range** | The part of a block holding one cluster's blade records, sorted by rank. (5.4) |
+| **Packed blade** | The 16 bytes describing one blade: position, normal, rank, size, rotation, variant. The placer compute packs it at generation; the vertex shader unpacks it. (5.5) |
+| **Arena** | One large GPU buffer per layer, holding the packed blades of all blocks of that layer. (5.4) |
+| **Block** | The part of the arena holding the packed blades of one (chunk, layer, ground source). Comes in a few fixed sizes ("block classes"). (5.4) |
+| **Cluster range** | The part of a block holding one cluster's packed blades, sorted by rank. (5.4) |
 | **Block table** | Small GPU buffer describing each block: chunk origin, bounds, and its 16 cluster ranges. (5.4) |
 | **Visible list** | Per-frame GPU buffer of 4-byte blade indices to draw, one region per layer x mesh LOD. (6.2) |
 | **Draw arguments** | Small GPU buffer holding, per draw, the number of blades to draw. Written by the cull compute. (6.2, 6.3) |
@@ -70,9 +70,10 @@ Terms are grouped by theme. The section in brackets gives the details.
 **Processing**
 | Term | Definition |
 |---|---|
-| **Generation** (placer compute) | GPU pass turning candidate points into blade records for one block. Runs only when a chunk needs it. (3, 4, 5.1) |
+| **Generation** (placer compute) | GPU pass turning candidate points into packed blades for one block. Runs only when a chunk needs it. (3, 4, 5.1) |
 | **Cull compute** | Per-frame GPU pass deciding, per cluster, visibility, mesh LOD and blade count, and filling the visible list and draw arguments. (6.2) |
 | **Indirect draw** | A draw whose instance count is read from the draw arguments on the GPU, so the CPU never needs to know it. (6.3) |
+| **Record** (GPU commands) | Adding a GPU command (compute dispatch, buffer clear, profiler marker...) to a command buffer. Recording does no GPU work: the commands run later, when the command buffer is executed. Methods that record take the command buffer and are named `Record...`. Not to be confused with CSV recording of frame values (12.1). (6.2) |
 | **Interaction texture** | Top-down texture around the player storing how blades are pushed and flattened. (8.4) |
 | **Quality tier** | Set of settings (density, ranges, shadows) per GPU class: RTX 3060 Ti, RTX 5070 Ti. (1, 12) |
 | **Debug HUD** | On-screen panel of timings, blade counts, memory, streaming state and warnings, with debug views and controls. (12.1, 12.2) |
@@ -93,9 +94,9 @@ flowchart TB
     A1["CPU: chunk needs blades?"] --> A2["CPU: allocate a block<br/>in the layer arena"]
     A2 -- "dispatch" --> B1["GPU: ask the ground source<br/>for candidate points"]
     B1 --> B2["GPU: keep points allowed<br/>by mask and ring density"]
-    B2 --> B3["GPU: write blade records<br/>in rank order per cluster"]
+    B2 --> B3["GPU: write packed blades<br/>in rank order per cluster"]
     B2 --> B4["GPU: write per-cluster info<br/>range and bounds"]
-    B3 --> ARENA[("Arena<br/>blade records")]
+    B3 --> ARENA[("Arena<br/>packed blades")]
     B4 --> TABLE[("Block table<br/>cluster ranges")]
 ```
 
@@ -113,16 +114,16 @@ flowchart TB
     TABLE[("Block table")] --> D1
     D4 --> VIS[("Visible list<br/>4-byte indices")]
     D5 --> ARGS[("Draw arguments")]
-    VIS --> E1["GPU: one indirect draw per layer x LOD<br/>vertex shader reads index, then blade record"]
+    VIS --> E1["GPU: one indirect draw per layer x LOD<br/>vertex shader reads index, then packed blade"]
     ARGS --> E1
-    ARENA[("Arena<br/>blade records")] --> E1
+    ARENA[("Arena<br/>packed blades")] --> E1
     C2["CPU: submit the fixed set of draws"] --> E1
 ```
 
 Key points:
 - **Blades are generated on the GPU and stay there.** The CPU only manages chunks and submits a fixed number of draws.
 - **Generation is rare, culling is cheap.** Culling works on clusters (a few thousand), not on blades (millions).
-- **The visible list contains indices, not copies.** The cull writes 4 bytes per visible blade; the vertex shader reads the blade record from the arena through that index.
+- **The visible list contains indices, not copies.** The cull writes 4 bytes per visible blade; the vertex shader reads the packed blade from the arena through that index.
 - **The number of draw commands is fixed:** one per layer x LOD (x shadow/depth passes), whatever the number of chunks or clusters.
 
 ---
@@ -255,10 +256,10 @@ Each layer defines a density curve over distance (e.g. 100% up to 30 m, 25% at 8
 - The arena is split into pools of **fixed-size block classes** (power-of-two sizes, e.g. 4k to 256k blades). Fixed sizes mean no fragmentation and O(1) allocate/free.
 - The block size is chosen **before** generation, from an upper bound known on the CPU (no readback): terrain = chunk area x layer density x ring density; mesh = baked sample count in the chunk x ring density. The actual count, after the mask, is written by the GPU in the cluster ranges.
 - When a pool is full, the farthest blocks are moved to a smaller class (keeping their lowest ranks, which is valid thanks to the subset property) or released.
-- Inside a block, blade records are grouped by cluster: each **cluster range** is contiguous and sorted by rank.
+- Inside a block, packed blades are grouped by cluster: each **cluster range** is contiguous and sorted by rank.
 - A small **block table** (GPU buffer) stores, per block: chunk origin, vertical bounds, and the 16 cluster ranges (start, count, Y min/max).
 
-### 5.5 Blade record (16 bytes)
+### 5.5 Packed blade (16 bytes)
 | Field | Bits | Note |
 |---|---|---|
 | Position X, Y, Z | 3 x 16 | Relative to the block bounds (sub-millimetre in XZ; avoids large-world float precision issues) |
@@ -267,10 +268,10 @@ Each layer defines a density curve over distance (e.g. 100% up to 30 m, 25% at 8
 | Rank | 16 | Thinning order (5.2) |
 | Height, width, yaw, variant | 4 x 8 | Scale factors, rotation, tint/mesh variant |
 
-Floating origin: only block origins change, records are untouched.
+Floating origin: only block origins change, packed blades are untouched.
 
 **Per-blade random values.** Everything random about a blade comes from a hash of its grid position (chunk key + position inside the chunk; unlike the world position, it does not change with floating origin). So it is unique per blade and identical every time a chunk is regenerated (determinism, 5.1):
-- at generation: height, width, yaw and variant, stored in the record;
+- at generation: height, width, yaw and variant, stored in the packed blade;
 - in the vertex shader: wind phase and stiffness (8.3), recomputed from the decoded position, so nothing extra is stored.
 
 The rank is not used as a random value: all clusters use the same point sequence, so blades at the same position in the sequence share the same rank in every cluster, which would create repeating patterns.
@@ -301,7 +302,7 @@ Shadow casting uses the same visible list (only for the layers and LODs configur
   - **Blade layers:** procedural indexed indirect (`BatchDrawCommandProceduralIndirect` with an index buffer). No mesh: the vertex shader builds the blade template of the mesh LOD from `SV_VertexID`, and one instance draws **K = 16 blades** through an index buffer repeating the template K times, 8 vertex IDs apart (a power of two: the shader splits the ID with a shift and a mask). The cull rounds the instance count up and pads the region with an empty entry, which the vertex shader collapses.
   - **Object layers:** mesh indirect (`BatchDrawCommandIndirect`), one mesh instance per object.
   - Shadow, depth and motion-vector passes use the command of the colour pass, sent again for each view.
-- **BRG (main path):** one indirect draw command per (layer, LOD). Its `visibleInstancesBufferHandle` is the whole visible list and its `visibleOffset` the first entry of the region; its `indirectArgsBufferHandle` points to the args written by the cull. The visible instances window (`visibleInstancesBufferWindowOffset`) is not used: on D3D12 and Vulkan BRG works with raw buffers and rejects a window (Phase 1 finding). Per-instance BRG metadata is not used: the batch has an empty metadata list, and the shader reads the blade record from the arena with the index provided by BRG (`GetDOTSInstanceIndex`).
+- **BRG (main path):** one indirect draw command per (layer, LOD). Its `visibleInstancesBufferHandle` is the whole visible list and its `visibleOffset` the first entry of the region; its `indirectArgsBufferHandle` points to the args written by the cull. The visible instances window (`visibleInstancesBufferWindowOffset`) is not used: on D3D12 and Vulkan BRG works with raw buffers and rejects a window (Phase 1 finding). Per-instance BRG metadata is not used: the batch has an empty metadata list, and the shader reads the packed blade from the arena with the index provided by BRG (`GetDOTSInstanceIndex`).
 - **BRG shader variants:** Graphics Settings "BatchRendererGroup Variants" is set to **Keep All**; the default strips the `DOTS_INSTANCING_ON` variants from players when Entities Graphics is not installed (Phase 1 finding).
 - **Graphics.Render*Indirect (baseline):** one `Graphics.RenderPrimitivesIndexedIndirect` (Blade layers) or `Graphics.RenderMeshIndirect` (Object layers) per (layer, LOD), arena and visible list bound through the material. These calls address the draw arguments by command index (16 or 20 bytes), so the draws are 80 bytes apart in the arguments buffer. Measured 0.1 to 0.3 ms slower than BRG, same CPU cost.
 - Both use the same compute output, so they are compared on identical work.
@@ -374,7 +375,7 @@ Houses, trees and large rocks are not part of this system. They use pre-generate
 ## 10. Performance
 
 ### 10.1 Example budget (one dense grass layer)
-Settings: 200 blades/m^2 at full density; rings 0-30 m (100%), 30-80 m (25%), 80-200 m (6%); 32 m chunks; 16-byte records.
+Settings: 200 blades/m^2 at full density; rings 0-30 m (100%), 30-80 m (25%), 80-200 m (6%); 32 m chunks; 16-byte packed blades.
 
 | | Ring 0 | Ring 1 | Ring 2 | Total |
 |---|---|---|---|---|
@@ -388,7 +389,7 @@ Per frame (the stored blades within the camera frustum, thinned by the density c
 |---|---|
 | CPU | ~150 chunk frustum tests, a few hundred block entries uploaded, a fixed set of draws |
 | Cull compute | ~2,500 clusters; writes ~4 MB of indices |
-| Vertex input | ~4 MB of indices + ~15 MB of blade records |
+| Vertex input | ~4 MB of indices + ~15 MB of packed blades |
 | Generation | Only for new/closer chunks; a full chunk is ~200k candidate points, well under 0.1 ms |
 
 **GPU cost model** (measured in Phase 1b on the spike, RTX 3060 Ti, 1440p, per million visible blades):
@@ -502,7 +503,7 @@ Controls:
 |---|---|
 | GPU generation around the player from density maps, deterministic, as areas come into range (3, 4, 5.1) | Horizon Zero Dawn - J. van Muijden, *GPU-Based Run-Time Procedural Placement in Horizon: Zero Dawn*, GDC 2017. [GDC Vault](https://www.gdcvault.com/play/1024700/) |
 | Grass blades generated per tile by compute, distance culling, blade LODs, Bezier blades, wind (4.1, 6.2, 8.3) | Ghost of Tsushima - E. Wohllaib, *Procedural Grass in Ghost of Tsushima*, GDC 2021. [Video](https://www.youtube.com/watch?v=Ibe1JBF5i5Y) |
-| Compact per-instance records, streaming budgets (5.5) | Ghost of Tsushima streaming talk, GDC 2021. [Slides](https://media.gdcvault.com/GDC+2021/ghost_streaming_gdc2021.pdf) |
+| Compact per-blade data (packed blades), streaming budgets (5.5) | Ghost of Tsushima streaming talk, GDC 2021. [Slides](https://media.gdcvault.com/GDC+2021/ghost_streaming_gdc2021.pdf) |
 | GPU cluster culling writing a visible list + draw arguments, consumed by a few indirect draws (6) | Assassin's Creed Unity - U. Haar, S. Aaltonen, *GPU-Driven Rendering Pipelines*, SIGGRAPH 2015. [Slides](https://www.advances.realtimerendering.com/s2015/aaltonenhaar_siggraph2015_combined_final_footer_220dpi.pdf) |
 | Grass on arbitrary meshes, compute culling, indirect draws (4.2) | K. Jahrmann, M. Wimmer, *Responsive Real-Time Grass Rendering for General 3D Scenes*, I3D 2017. |
 | World grid independent of terrain, generation around the camera (5) | Unreal Engine landscape grass and PCG runtime generation on partitioned grids. |
@@ -536,7 +537,7 @@ References without a link are from memory: verify exact titles before quoting th
 | GPU Resident Drawer not used for scatter | It draws scene GameObjects; GPU-generated blades have none. | 9.2 |
 | Chunks on a world grid, independent of terrain tiles | Same cost per chunk, whatever the terrain tile size or LOD scheme, and works for meshes. | 5.1 |
 | One arena per layer, not one buffer per chunk | One draw per layer x LOD needs all blades of a layer in one buffer. | 5.4 |
-| Visible list holds 4-byte indices, not record copies | 4 bytes written per visible blade instead of 16. | 6.2 |
+| Visible list holds 4-byte indices, not copies of packed blades | 4 bytes written per visible blade instead of 16. | 6.2 |
 | Blades stored in rank order | Thinning without sorting and without popping. | 5.2 |
 | Random values from a grid-position hash, not from rank | Rank repeats in every cluster and would create visible patterns. | 5.5 |
 | Mesh sources baked in the editor | Mesh surfaces cannot be browsed in XZ (sphere, overhang). | 4.2 |

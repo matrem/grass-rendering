@@ -5,8 +5,10 @@ namespace Scatter.Diagnostics
     /// <summary>
     /// Ring buffer of the last frame times, with average, percentile and worst-frame queries.
     /// No query allocates (design 12: frame rates are judged on the 99th percentile).
+    /// Owned by <see cref="FrameStatsSampler"/> (one value added per frame) and by the spike benchmark recorder (one
+    /// per metric). Its two arrays are allocated in the constructor; when full, the oldest value is overwritten.
     /// </summary>
-    public sealed class FrameTimeHistory
+    internal sealed class FrameTimeHistory
     {
         private readonly float[] _samplesMs;
         private readonly float[] _scratchMs;

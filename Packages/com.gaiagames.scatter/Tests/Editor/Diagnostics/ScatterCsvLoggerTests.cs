@@ -73,9 +73,9 @@ namespace Scatter.Tests.Diagnostics
             var logger = new ScatterCsvLogger(FrameCsvColumns.CreateNames(), 16);
             var stats = new FrameStats { FrameTimeMs = 16f, GpuFrameMs = 10f };
             ScatterStageTimings timings = ScatterStageTimings.NotMeasured;
-            FrameCsvColumns.Record(logger, 0, stats, timings);
+            FrameCsvColumns.AddRow(logger, 0, stats, timings);
 
-            Assert.That(() => FrameCsvColumns.Record(logger, 1, stats, timings), Is.Not.AllocatingGCMemory());
+            Assert.That(() => FrameCsvColumns.AddRow(logger, 1, stats, timings), Is.Not.AllocatingGCMemory());
         }
     }
 }

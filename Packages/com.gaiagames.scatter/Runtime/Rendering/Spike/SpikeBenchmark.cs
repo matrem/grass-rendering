@@ -204,8 +204,15 @@ namespace Scatter.Rendering.Spike
             _runner = null;
         }
 
+        // Every frame, before ScatterSpike.LateUpdate (DefaultExecutionOrder -100). Steps:
+        // 1. F10 starts the full run;
+        // 2. GPU marker probe mode: probe instead of benchmark, then quit;
+        // 3. while running: sample the frame values and step the runner, which records the previous frame and applies
+        //    the case settings and camera view of this frame (before this frame's cull);
+        // 4. when the last case is done: restore the settings, write the CSV, and quit when started from the command line.
         private void LateUpdate()
         {
+            // 1. F10.
 #if SCATTER_INPUT_SYSTEM
             Keyboard keyboard = Keyboard.current;
             if (!IsRunning && keyboard != null && keyboard[_startKey].wasPressedThisFrame)
@@ -213,6 +220,7 @@ namespace Scatter.Rendering.Spike
                 StartBenchmark(SpikeBenchmarkMode.Full);
             }
 #endif
+            // 2. Probe.
             if (_probing)
             {
                 UpdateProbe();
@@ -224,8 +232,11 @@ namespace Scatter.Rendering.Spike
                 return;
             }
 
+            // 3. Measure. _spike.Timings are those of the previous frame: ScatterSpike updates them after this.
             _sampler.Sample();
             _runner.Step(_sampler.Latest, _spike.Timings);
+
+            // 4. End of the run.
             if (_runner.IsDone)
             {
                 Finish();

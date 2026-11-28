@@ -10,7 +10,7 @@ RTX 3060 Ti, Direct3D 12, 2560x1440 fullscreen, development player of `Spike_Dra
 | `spike_benchmark_levers_20261128_172401.csv` | `-spikeBenchmarkLevers` | Same cases with the rocks. |
 
 How to read the CSVs:
-- Columns: `SpikeBenchmarkCsv` and `SpikeBenchmarkMetric` (ProjectGuide 4.3, 4.4). `renderScale` and `shadowResolution` are the values applied during the case.
+- Columns: `SpikeBenchmarkCsv` and `SpikeBenchmarkMetric` (spike internals, `Packages/com.gaiagames.scatter/Documentation~/Internals/Spike.md`, "Benchmark" and "Cost levers"). `renderScale` and `shadowResolution` are the values applied during the case.
 - Scatter cost of a case = its value minus the case without scatter of the same view (and, for the resolution run, of the same render scale and shadow map).
 - Depth + colour = `cameraGpu` - `shadowsGpu` - `ssaoGpu`: players have no GPU time for the Render Graph depth and colour passes (design 12.1).
 - Rocks cost = the run with rocks minus the run without, same case.

@@ -13,16 +13,17 @@ Design section references (e.g. 12.1) point to `GrassPrototype_Design.md`.
 - **Thin MonoBehaviours.** A MonoBehaviour holds references and settings, and forwards to plain C# classes that do the work. Plain classes are testable in Edit Mode without a scene.
 - **One driver per frame.** A single `ScatterSystem` runs the per-frame work in a fixed order (CPU chunk update, uploads, cull dispatch, draw submission). No `Update()` scattered over many components.
 - **Settings in ScriptableObjects** (`ScatterLayer`, `ScatterQuality`...). No magic numbers in code: a value that can be tuned is a setting; a value that cannot is a named `const`.
-- **One definition of shared data.** Structs read by both C# and HLSL (blade record, block table entry, layer parameters) are defined once in C# and once in HLSL, in files with the same name, side by side, each pointing to the other in a comment. Their size is checked by a unit test.
+- **One definition of shared data.** Structs read by both C# and HLSL (packed blade, block table entry, layer parameters) are defined once in C# and once in HLSL, in files with the same name, side by side, each pointing to the other in a comment. Their size is checked by a unit test.
+- **`public` only for users.** A type or member is `public` only when a project using the package needs it (components, settings assets, the API of the package Manual). Everything else is `internal`; tests reach it through `InternalsVisibleTo` (`Runtime/AssemblyInfo.cs`). Exception: the Phase 1 spike code (`Rendering/Spike`), used by `Prototype.Editor` and replaced in Phase 2.
 
 ## 2. Naming and readability
 
 - C#: `PascalCase` types, methods, properties, constants; `camelCase` locals and parameters; `_camelCase` private fields; `s_PascalCase` private static readonly fields (shader IDs, profiler markers); interfaces start with `I`. C# 9 (Unity's version): no file-scoped namespaces.
-- Use the **design vocabulary** (section 2): `Chunk`, `Cluster`, `Ring`, `Block`, `Arena`, `BladeRecord`, `Rank`, `GroundPatch`... Never two names for one concept.
+- Use the **design vocabulary** (section 2): `Chunk`, `Cluster`, `Ring`, `Block`, `Arena`, `PackedBlade`, `Rank`, `GroundPatch`... Never two names for one concept.
 - **Units in names** when not obvious: `rangeMeters`, `gpuTimeMs`, `sizeBytes`, `densityPerSquareMeter`.
 - Inspector fields: `[SerializeField] private`, with `[Tooltip]` giving the unit and `[Min]`/`[Range]` where it makes sense. `OnValidate` clamps invalid values.
 - Short methods with one job. Early returns rather than deep nesting.
-- Comments explain **why**, not what. Public API of the package has XML doc comments (`///`). Non-obvious code points to the design section it implements: `// Design 5.2: keep blades with rank < density.`
+- Comments explain **why**. They also explain **what** when the effect is not visible where the code is written (section 6). Non-obvious code points to the design section it implements: `// Design 5.2: keep blades with rank < density.`
 - `.editorconfig` at the project root defines formatting and naming; Rider and Visual Studio apply it. Do not fight it.
 
 ## 3. CPU performance and garbage collection
@@ -62,7 +63,7 @@ How it is checked:
 
 ## 4. GPU and shader code
 
-- Shared HLSL in `.hlsl` include files, used by both compute shaders and blade shaders: one decode of the blade record, one hash, one rank test.
+- Shared HLSL in `.hlsl` include files, used by both compute shaders and blade shaders: one unpack of the packed blade, one hash, one rank test.
 - Shader properties and globals: `_PascalCase`. Kernels have descriptive names (`CullClusters`, `PlaceTerrainPoints`), never `CSMain`.
 - Thread group sizes are constants defined in one HLSL file and mirrored in C#, checked by a unit test.
 - Few keywords: global uniforms and branches on uniforms instead (debug views use one global value, 12.2).
@@ -77,9 +78,37 @@ How it is checked:
 - Invariants are checked with `Debug.Assert` / `UnityEngine.Assertions` (stripped from release builds). No exceptions thrown in the frame.
 - No `GameObject.Find`, no `FindObjectOfType` at runtime: references are serialized or passed in.
 
-## 6. Before committing
+## 6. Documentation
+
+**Who reads it.** Two readers, never mixed:
+- **User:** a game developer who imports the package and uses it. Reads the package `README.md` and `Documentation~/Manual`, and the `///` comments of `public` types.
+- **Maintainer:** a developer who changes or extends the package. Knows C#, MonoBehaviours and the basics of Unity rendering, but **not** SRP internals, BatchRendererGroup, compute shaders or the GPU profiling APIs. Reads `Documentation~/Internals` and the code. Code and documents must be understandable by this reader without opening the design document.
+
+**Where it goes.**
+| Content | Place |
+|---|---|
+| What to install, set up, call, and what the user sees | Package `README.md` (entry point) and `Documentation~/Manual` |
+| How the package works inside: classes, frame workflow, data flow, Unity APIs used | `Documentation~/Internals` |
+| What is built and why | Design document |
+| The prototype repository (scenes, mock terrain, builds, measurements) | `Docs/ProjectGuide.md` |
+
+A Manual page never links into Internals: if a user needs an internal to use the package, the usage is wrong. `Documentation~` ends with `~`, so Unity does not import it as assets, but it travels with the package.
+
+**In the code.**
+- **Every class and struct** has a `///` summary: its role, who creates and owns it, its lifetime (created at startup, per settings change...), and when it runs (every frame from `Tick`, from a Unity callback...). `public` summaries are written for the user; `internal` ones for the maintainer.
+- **Every per-frame method** lists its steps, numbered, in its `///` summary, and the body repeats the numbers as `// 1.`, `// 2.` comments. The frame workflow page of `Documentation~/Internals` uses the same steps.
+- **Effects that are not visible at the call site** are explained where they are written:
+  - recorded GPU commands (design 2, "Record"): what the command does when the buffer is executed, which buffers it reads and writes;
+  - work that Unity does later or calls back (BRG culling callbacks, `AsyncGPUReadback` callbacks, profiler markers): when it happens and for which views or frames;
+  - values that arrive late (GPU timings, readback counters): how many frames late.
+- **Unity APIs.** The first use of a non-trivial Unity API in a file has a short comment and the name of its entry in `Documentation~/Internals/UnityConcepts.md`: `// ProfilingScope: GPU marker around the cull (UnityConcepts: Profiling markers).` A new API gets its entry in the same change.
+- **HLSL.** Every kernel and every shader pass has a header comment: what it computes, the thread mapping (one thread per...), the buffers and globals it reads and writes, and the C# class that dispatches or draws it.
+
+**Writing.** Short sentences, one idea each; the vocabulary of design 2; Mermaid diagrams top to bottom. Describe what the code does today, not what it did before.
+
+## 7. Before committing
 
 - Unit tests pass (Edit Mode), including the no-allocation tests.
 - No new compiler warnings.
 - The implementation plan is updated (item ticked, notes), and the design if a decision changed (see "How the plan is kept up to date" in `Docs/Implementation/README.md`).
-- `Docs/ProjectGuide.md` describes the change (classes, assemblies, folders, settings, debug tools, tests).
+- The documentation of section 6 describes the change: package README and Manual (usage), `Documentation~/Internals` (how it works), `Docs/ProjectGuide.md` (prototype repository).

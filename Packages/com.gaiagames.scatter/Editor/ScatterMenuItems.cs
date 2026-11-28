@@ -6,7 +6,7 @@ namespace Scatter.Editor
     /// <summary>
     /// Editor menu entries of the scatter package.
     /// </summary>
-    public static class ScatterMenuItems
+    internal static class ScatterMenuItems
     {
         private const string DebugHudPrefabPath = "Packages/com.gaiagames.scatter/Runtime/Diagnostics/ScatterDebugHud.prefab";
 

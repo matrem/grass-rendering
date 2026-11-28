@@ -7,6 +7,10 @@ namespace Scatter.Rendering.Spike
     /// <summary>
     /// Phase 1 spike cull (design 6.2, per instance instead of per cluster): owns the visible list with its
     /// regions, the region counters and the draw arguments, and records the kernels of SpikeCull.compute.
+    /// Owner: <see cref="ScatterSpikeSystem"/>, which creates it at startup and calls, every frame, <see cref="SetView"/>
+    /// then <see cref="RecordReset"/>, <see cref="RecordCull"/> per layer and <see cref="RecordFinalize"/>.
+    /// The Record methods only add commands to a command buffer (design 2, "Record"): the GPU runs them when the
+    /// buffer is executed. The draws of both backends then read <see cref="VisibleList"/> and <see cref="Args"/>.
     /// Buffers are allocated in the constructor; recording a frame does not allocate.
     /// </summary>
     public sealed class SpikeCuller : IDisposable
@@ -102,6 +106,7 @@ namespace Scatter.Rendering.Spike
             }
 
             VisibleEntryCount = totalEntries;
+            // GraphicsBuffer targets say how the GPU may use a buffer (UnityConcepts: Graphics buffers).
             // Raw: BRG binds the visible list as a ByteAddressBuffer (unity_DOTSInstancing_IndirectInstanceVisibility).
             VisibleList = new GraphicsBuffer(GraphicsBuffer.Target.Raw, totalEntries, VisibleEntryBytes) { name = "Scatter Spike Visible List" };
             _regions = new GraphicsBuffer(GraphicsBuffer.Target.Structured, RegionCount, 2 * sizeof(uint)) { name = "Scatter Spike Regions" };
@@ -111,6 +116,8 @@ namespace Scatter.Rendering.Spike
 
             MaxDrawCount = Mathf.Max(maxDrawCount, 1);
             _draws = new GraphicsBuffer(GraphicsBuffer.Target.Structured, MaxDrawCount, SpikeDrawDescriptor.SizeBytes) { name = "Scatter Spike Draws" };
+            // IndirectArguments: draw calls can read their vertex and instance counts from it (UnityConcepts: Indirect
+            // draws). Structured as well: the finalize kernel writes it.
             Args = new GraphicsBuffer(GraphicsBuffer.Target.Structured | GraphicsBuffer.Target.IndirectArguments, MaxDrawCount * ArgsUIntsPerDraw, sizeof(uint))
             {
                 name = "Scatter Spike Draw Args",
@@ -169,7 +176,11 @@ namespace Scatter.Rendering.Spike
             _draws.SetData(draws, 0, 0, _drawCount);
         }
 
-        /// <summary>Places <paramref name="count"/> instances evenly (R2 sequence) over an XZ area. Startup only.</summary>
+        /// <summary>
+        /// Places <paramref name="count"/> instances evenly (R2 sequence) over an XZ area. Startup only.
+        /// Records kernel PlaceSpikeInstances: one thread per instance writes its position and yaw into
+        /// <paramref name="instances"/>.
+        /// </summary>
         public void RecordPlacement(CommandBuffer cmd, SpikeInstanceSet instances, int count, Rect areaXZ, uint seed)
         {
             count = Mathf.Min(count, instances.Capacity);
@@ -203,15 +214,26 @@ namespace Scatter.Rendering.Spike
             _densityValues = curve.ToValuesVector(1f);
         }
 
-        /// <summary>Step 0 of design 6.2: resets the region counters. Record once per frame, before the culls.</summary>
+        /// <summary>
+        /// Step 0 of design 6.2: resets the region counters. Record once per frame, before the culls.
+        /// Records kernel ResetSpikeCounters: writes 0 into every counter of <see cref="Counters"/>.
+        /// </summary>
         public void RecordReset(CommandBuffer cmd)
         {
+            // A compute parameter set on the command buffer is applied when the buffer runs, just before the dispatch
+            // that follows it (UnityConcepts: Compute shaders).
             cmd.SetComputeBufferParam(_compute, _resetKernel, s_Counters, Counters);
             cmd.SetComputeIntParam(_compute, s_CounterCount, RegionCount + 1);
             cmd.DispatchCompute(_compute, _resetKernel, DivideRoundUp(RegionCount + 1, ThreadGroupSize), 1, 1);
         }
 
-        /// <summary>Culls the first <paramref name="count"/> instances of a layer into its regions.</summary>
+        /// <summary>
+        /// Culls the first <paramref name="count"/> instances of a layer into its regions.
+        /// Records kernel CullSpikeInstances, one thread per instance: tests distance, density (Phase 1b) and frustum;
+        /// a kept instance writes its index into the LOD0 or LOD1 region of <see cref="VisibleList"/> and is counted
+        /// in <see cref="Counters"/>. Instances past a full region are counted as overflow, never written. Uses the
+        /// view of the last <see cref="SetView"/>; the values are copied into the command buffer.
+        /// </summary>
         public void RecordCull(CommandBuffer cmd, SpikeInstanceSet instances, int count, in SpikeCullLayer layer)
         {
             count = Mathf.Min(count, instances.Capacity);
@@ -239,7 +261,12 @@ namespace Scatter.Rendering.Spike
             DispatchPerInstance(cmd, _cullKernel, count);
         }
 
-        /// <summary>Writes the draw arguments of every draw from the region counters. Record after the culls.</summary>
+        /// <summary>
+        /// Writes the draw arguments of every draw from the region counters. Record after the culls.
+        /// Records kernel FinalizeSpikeArgs, one thread per draw: instance count = visible entries of its region
+        /// (divided by K, rounded up, for procedural indexed draws, with the rest of the last instance padded with
+        /// <see cref="EmptyEntry"/>), written into <see cref="Args"/> at <see cref="GetArgsOffsetBytes"/>.
+        /// </summary>
         public void RecordFinalize(CommandBuffer cmd)
         {
             if (_drawCount == 0)
@@ -272,6 +299,7 @@ namespace Scatter.Rendering.Spike
 
         private void DispatchPerInstance(CommandBuffer cmd, int kernel, int count)
         {
+            // One thread per instance, ThreadGroupSize threads per group (UnityConcepts: Compute shaders).
             // 2D dispatch: millions of instances exceed the 65535 groups allowed in one dimension.
             int groups = DivideRoundUp(count, ThreadGroupSize);
             int width = Mathf.Min(groups, MaxDispatchWidthGroups);

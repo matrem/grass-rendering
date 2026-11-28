@@ -12,6 +12,10 @@ namespace Scatter.Rendering.Spike
     /// per-instance metadata, submitting a fixed set of indirect draws whose instance counts are written by
     /// <see cref="SpikeCuller"/>. Shaders read the instance data through the index BRG provides.
     /// The culling callback writes the commands on the main thread and does not allocate managed memory.
+    /// Owner: <see cref="ScatterSpikeSystem"/>, which creates it at startup, adds the draws once and enables the
+    /// selected ones. Nothing is called per frame from our code: while rendering, Unity calls
+    /// <c>OnPerformCulling</c> once per view (the camera, and each light that renders shadows), and the draw commands
+    /// written there are drawn in that view (UnityConcepts: BatchRendererGroup).
     /// </summary>
     public sealed unsafe class SpikeBrgRenderer : IDisposable
     {
@@ -32,6 +36,7 @@ namespace Scatter.Rendering.Spike
         {
             _culler = culler;
             _draws = new SpikeBrgDraw[maxDrawCount];
+            // From here on Unity calls OnPerformCulling for every camera and shadow view of every frame, until Dispose.
             _rendererGroup = new BatchRendererGroup(OnPerformCulling, IntPtr.Zero);
             _rendererGroup.SetEnabledViewTypes(s_ViewTypes);
             _rendererGroup.SetGlobalBounds(worldBounds);
@@ -97,10 +102,16 @@ namespace Scatter.Rendering.Spike
 
         /// <summary>
         /// Writes the draw commands of one culling request into <paramref name="output"/>[0]. The arrays are
-        /// allocated with <see cref="Allocator.TempJob"/>; Unity frees them after rendering.
+        /// allocated with <see cref="Allocator.TempJob"/>; Unity frees them after rendering. Steps:
+        /// 1. ignore views other than the camera and the lights (reflection probes, previews...);
+        /// 2. count the enabled draws visible in this view, by command type, and allocate the command arrays;
+        /// 3. one command per draw: its region of the visible list (visibleOffset), its draw arguments in the
+        ///    culler's buffer, its split mask (camera: the single split; light: the shadow cascades it casts into);
+        /// 4. one draw range per command type, with the filter settings of the whole range.
         /// </summary>
         internal void WriteDrawCommands(BatchCullingViewType viewType, int splitCount, NativeArray<BatchCullingOutputDrawCommands> output)
         {
+            // 1. Views.
             bool isShadowView = viewType == BatchCullingViewType.Light;
             if (!isShadowView && viewType != BatchCullingViewType.Camera)
             {
@@ -108,6 +119,7 @@ namespace Scatter.Rendering.Spike
                 return;
             }
 
+            // 2. Count and allocate. Unmanaged TempJob memory: no managed allocation, freed by Unity.
             CountDraws(isShadowView, splitCount, out int indirectCount, out int proceduralCount);
             int rangeCount = (indirectCount > 0 ? 1 : 0) + (proceduralCount > 0 ? 1 : 0);
             var commands = new BatchCullingOutputDrawCommands
@@ -120,6 +132,8 @@ namespace Scatter.Rendering.Spike
                 drawRanges = Malloc<BatchDrawRange>(rangeCount),
             };
 
+            // 3. Commands. The instance count is not known here: the GPU reads it from the draw arguments that the
+            // cull compute wrote this frame (indirect draw). The command only says where to read it.
             int indirectIndex = 0;
             int proceduralIndex = 0;
             for (int i = 0; i < _drawCount; i++)
@@ -170,6 +184,7 @@ namespace Scatter.Rendering.Spike
                 }
             }
 
+            // 4. Draw ranges: commands are stored by type, so one range per type covers all its commands.
             int range = 0;
             if (indirectCount > 0)
             {
@@ -202,6 +217,9 @@ namespace Scatter.Rendering.Spike
             return milliseconds;
         }
 
+        // Called by Unity during rendering, on the main thread, once per view that renders this frame: the camera, and
+        // each light that renders shadows (cullingSplits = its cascades). Returns no job: the commands are written
+        // directly, which is cheap for a fixed set of draws.
         private JobHandle OnPerformCulling(BatchRendererGroup rendererGroup, BatchCullingContext cullingContext, BatchCullingOutput cullingOutput, IntPtr userContext)
         {
             long startTicks = System.Diagnostics.Stopwatch.GetTimestamp();

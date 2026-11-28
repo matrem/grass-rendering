@@ -13,12 +13,13 @@ Prototype of a **GPU-driven procedural scatter system** (grass, flowers, moss, s
 
 | I want to... | Read |
 |---|---|
-| Understand what exists today and how it works | [Docs/ProjectGuide.md](Docs/ProjectGuide.md) |
+| Find my way in this repository: scenes, settings, tests, builds | [Docs/ProjectGuide.md](Docs/ProjectGuide.md) |
+| Understand how the scatter package works inside (classes, frame workflow, Unity APIs) | [Package internals](Packages/com.gaiagames.scatter/Documentation~/Internals/README.md) |
+| Use the scatter package in another project | [Packages/com.gaiagames.scatter/README.md](Packages/com.gaiagames.scatter/README.md) and its Manual |
 | Understand the target architecture and why | [Docs/GrassPrototype_Design.md](Docs/GrassPrototype_Design.md) (section 2 is the vocabulary) |
 | Know what is done and what comes next | [Docs/Implementation/README.md](Docs/Implementation/README.md) (progress), one file per phase |
-| Write code in this project | [Docs/CodingRules.md](Docs/CodingRules.md) |
+| Write code or documentation in this project | [Docs/CodingRules.md](Docs/CodingRules.md) |
 | Branch, commit, merge and tag with git | [Docs/GitWorkflow.md](Docs/GitWorkflow.md) |
-| Use the scatter package in another project | [Packages/com.gaiagames.scatter/README.md](Packages/com.gaiagames.scatter/README.md) |
 
 ## Quick start
 
@@ -44,8 +45,9 @@ Packages/com.gaiagames.scatter/   The scatter system (embedded package, no depen
   Editor/                         Editor tools
   Shaders/                        Scatter shaders (from Phase 1)
   Tests/                          Edit Mode and Play Mode tests
+  Documentation~/                 Package documentation: Manual/ for users, Internals/ for maintainers
 Assets/Prototype/                 Prototype-only code: fly camera, build script (later: mock terrain, player)
-Assets/Scenes/                    Test scenes (Bootstrap for now)
+Assets/Scenes/                    Test scenes (Bootstrap, Spike_Draw)
 Assets/Settings/                  URP assets and the ScatterQuality asset of each quality tier
 Docs/                             Design, project guide, coding rules, git workflow, measurements
 Docs/Implementation/              Implementation plan: progress and rules, one file per phase

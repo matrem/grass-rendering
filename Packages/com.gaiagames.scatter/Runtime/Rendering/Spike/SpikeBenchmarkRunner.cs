@@ -59,7 +59,7 @@ namespace Scatter.Rendering.Spike
         /// One frame: records the values of the previous frame for the current case, and moves to the next case
         /// when this one has enough frames. <paramref name="timings"/> holds the cull and URP pass GPU times.
         /// </summary>
-        public void Step(in FrameStats frame, in ScatterStageTimings timings)
+        internal void Step(in FrameStats frame, in ScatterStageTimings timings)
         {
             if (IsDone)
             {

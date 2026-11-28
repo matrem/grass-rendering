@@ -8,8 +8,11 @@ namespace Scatter.Rendering
     /// Vertices hold a template: x = side (-1 left, 1 right, 0 at the tip), y = height fraction (0 root, 1 tip).
     /// The vertex shader places, scales and curves the blade. The layout matches SpikeBladeInput.hlsl,
     /// which rebuilds the same template from SV_VertexID for procedural draws.
+    /// Also builds the multi-blade index buffer of procedural indexed draws: K copies of the template's triangles,
+    /// blade b using vertex IDs b x <see cref="MultiBladeVertexStride"/> + template vertex, so one instance draws K
+    /// blades (design 6.3). Called at startup only (allocates); the caller owns and destroys the mesh or buffer.
     /// </summary>
-    public static class BladeMeshFactory
+    internal static class BladeMeshFactory
     {
         public const int MinSegmentCount = 1;
 

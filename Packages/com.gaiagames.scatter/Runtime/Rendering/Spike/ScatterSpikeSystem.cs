@@ -9,8 +9,12 @@ namespace Scatter.Rendering.Spike
     /// <summary>
     /// The Phase 1 spike (Implementation Phase 1, S1 and S2): 1M+ blades and an Object layer, culled every frame into
     /// one visible list with three regions (blade LOD0, blade LOD1, objects) and drawn with one of three blade draw
-    /// types, by BRG or by the Graphics.Render*Indirect baseline. Everything is allocated in the constructor;
-    /// <see cref="Tick"/> does not allocate.
+    /// types, by BRG or by the Graphics.Render*Indirect baseline.
+    /// Owner: <see cref="ScatterSpike"/> (scene driver) or a test. Lifetime: everything is allocated in the
+    /// constructor (GPU buffers, meshes, materials, the 7 draws in both backends) and released by
+    /// <see cref="Dispose"/>. Settings change through the Set methods; <see cref="Tick"/> runs once per frame and does
+    /// not allocate. Only the draws of the selected backend and blade draw type are enabled.
+    /// Internals: Documentation~/Internals/Spike.md (frame workflow, buffers, draws).
     /// </summary>
     public sealed class ScatterSpikeSystem : IDisposable
     {
@@ -56,6 +60,8 @@ namespace Scatter.Rendering.Spike
             new Color(0.9f, 0.9f, 0.9f),
         };
 
+        // Profiler marker of the cull: shown as "Scatter Cull" in the Frame Debugger, the Profiler and GPU tools, and
+        // read back as a GPU time for the HUD (UnityConcepts: Profiling markers). Created once: creating it allocates.
         private static readonly ProfilingSampler s_CullSampler = new ProfilingSampler("Scatter Cull");
 
         private readonly SpikeCuller _culler;
@@ -69,22 +75,39 @@ namespace Scatter.Rendering.Spike
         private readonly Mesh[] _bladeMeshes = new Mesh[LodCount];
         private readonly GraphicsBuffer[] _multiBladeIndexBuffers = new GraphicsBuffer[LodCount];
         private readonly Plane[] _frustumPlanes = new Plane[SpikeCuller.FrustumPlaneCount];
+
+        // GPU commands are recorded into this buffer, then executed (UnityConcepts: Command buffers). Created once,
+        // cleared and reused every frame.
         private readonly CommandBuffer _cmd = new CommandBuffer { name = "Scatter Spike" };
+
+        // Cached delegate: passing the method directly would allocate a new delegate at every readback request.
         private readonly Action<AsyncGPUReadbackRequest> _onCountersRead;
         private NativeArray<uint> _counterReadback;
         private NativeArray<uint> _counters;
         private bool _readbackPending;
         private ScatterSpikeConfig _config;
 
+        /// <summary>
+        /// Creates the whole spike. Steps:
+        /// 1. clamp the settings;
+        /// 2. the culler: visible list with its three regions, counters and draw arguments;
+        /// 3. the instance buffers of the blades and the rocks, filled on the GPU by the placement kernel;
+        /// 4. the two backends (BRG registers its culling callback with Unity here);
+        /// 5. the blade meshes (mesh draws) and the K-blade index buffers (procedural indexed draws);
+        /// 6. the 7 draws, each with its material, in both backends, and their descriptors for the cull;
+        /// 7. the draw selection, the shadow casters and the debug counter arrays.
+        /// Startup only: allocates.
+        /// </summary>
         public ScatterSpikeSystem(ScatterSpikeResources resources, in ScatterSpikeConfig config)
         {
+            // 1. Settings.
             _config = config;
             _config.MaxBladeCount = Mathf.Max(config.MaxBladeCount, 1);
             _config.BladeCount = Mathf.Clamp(config.BladeCount, 0, _config.MaxBladeCount);
             _config.ObjectCount = Mathf.Max(config.ObjectCount, 1);
             _config.BladesPerInstance = Mathf.Clamp(config.BladesPerInstance, 1, SpikeCuller.MaxBladesPerInstance);
 
-            // A region can hold every instance of its layer: the spike never overflows unless a test asks for it.
+            // 2. Culler. A region can hold every instance of its layer: the spike never overflows unless a test asks for it.
             var capacities = new int[RegionCount];
             capacities[BladeLod0Region] = _config.MaxBladeCount;
             capacities[BladeLod1Region] = _config.MaxBladeCount;
@@ -92,6 +115,8 @@ namespace Scatter.Rendering.Spike
             _culler = new SpikeCuller(resources.CullCompute, capacities, DrawCount);
             _culler.SetDensityCurve(_config.DensityCurve);
 
+            // 3. Instances. The placement is recorded, then executed: the GPU fills the buffers before the first frame
+            // reads them (GPU commands run in submission order). No readback: the CPU never sees the positions.
             _blades = new SpikeInstanceSet("Scatter Spike Blades", _config.MaxBladeCount);
             _objects = new SpikeInstanceSet("Scatter Spike Objects", _config.ObjectCount);
             _cmd.Clear();
@@ -99,6 +124,8 @@ namespace Scatter.Rendering.Spike
             _culler.RecordPlacement(_cmd, _objects, _config.ObjectCount, _config.AreaXZ, ObjectSeed);
             Graphics.ExecuteCommandBuffer(_cmd);
 
+            // 4. Backends. The world bounds only let Unity skip the whole content when the camera looks away; the cull
+            // compute does the real culling.
             Rect area = _config.AreaXZ;
             _worldBounds = new Bounds(
                 new Vector3(area.center.x, BoundsHeightMeters * 0.5f, area.center.y),
@@ -106,22 +133,27 @@ namespace Scatter.Rendering.Spike
             _brg = new SpikeBrgRenderer(_culler, _worldBounds, DrawCount) { OffsetMode = _config.OffsetMode };
             _indirect = new SpikeIndirectRenderer(_culler, DrawCount);
 
+            // 5. Blade meshes and K-blade index buffers.
             _bladeMeshes[0] = BladeMeshFactory.CreateBladeMesh(Lod0SegmentCount, "Scatter Spike Blade LOD0");
             _bladeMeshes[1] = BladeMeshFactory.CreateBladeMesh(Lod1SegmentCount, "Scatter Spike Blade LOD1");
             _multiBladeIndexBuffers[0] = BladeMeshFactory.CreateMultiBladeIndexBuffer(Lod0SegmentCount, SpikeCuller.MaxBladesPerInstance, "Scatter Spike K Blades LOD0");
             _multiBladeIndexBuffers[1] = BladeMeshFactory.CreateMultiBladeIndexBuffer(Lod1SegmentCount, SpikeCuller.MaxBladesPerInstance, "Scatter Spike K Blades LOD1");
 
+            // 6. Draws: indices 0 to 5 are the blade draws (GetDrawIndex), 6 the rocks.
             CreateBladeDraws(resources, SpikeDrawType.MeshIndirect);
             CreateBladeDraws(resources, SpikeDrawType.ProceduralIndirect);
             CreateBladeDraws(resources, SpikeDrawType.ProceduralIndexedIndirect);
             CreateObjectDraw(resources);
             _culler.SetDraws(_drawDescriptors, DrawCount);
 
+            // 7. Selection, shadow casters, debug counters.
             ApplyDrawSelection();
             ApplyShadowCasters();
             _counterReadback = new NativeArray<uint>(RegionCount + 1, Allocator.Persistent);
             _counters = new NativeArray<uint>(RegionCount + 1, Allocator.Persistent);
             _onCountersRead = OnCountersRead;
+
+            // Recording on: Unity keeps the marker's GPU time so that CullGpuMs can read it.
             s_CullSampler.enableRecording = true;
         }
 
@@ -223,9 +255,26 @@ namespace Scatter.Rendering.Spike
             _culler.SetDraws(_drawDescriptors, DrawCount);
         }
 
-        /// <summary>Per-frame work: cull for <paramref name="camera"/>, then BRG draws the result in every view.</summary>
+        /// <summary>
+        /// Per-frame work, called once per frame before Unity renders (from <c>ScatterSpike.LateUpdate</c>): culls for
+        /// <paramref name="camera"/>. The draws happen later, while Unity renders the frame. Steps:
+        /// 1. take the CPU time of the BRG culling callbacks of the previous frame; stop here when the scatter is off;
+        /// 2. give the cull camera (position, frustum planes) to the culler;
+        /// 3. set the shader globals of the blades: density curve and cull camera position (widening, Phase 1b);
+        /// 4. record the cull compute into the command buffer, inside the "Scatter Cull" profiling scope:
+        ///    reset the counters, cull the blades, cull the rocks, write the draw arguments. Nothing runs yet;
+        /// 5. execute the command buffer: the GPU runs the cull before the rendering of this frame, which Unity
+        ///    submits later, so the draws read this frame's visible list and draw arguments;
+        /// 6. submit the draws: the Indirect backend queues its Graphics.Render*Indirect calls now; BRG does nothing
+        ///    here, Unity calls its culling callback for each view during rendering;
+        /// 7. when <paramref name="readStats"/> is set and no request is pending, ask for the debug counters without
+        ///    waiting: <see cref="GetCounter"/> returns them a few frames later;
+        /// 8. CPU time of this Tick.
+        /// Does not allocate.
+        /// </summary>
         public void Tick(Camera camera, bool readStats)
         {
+            // 1. Timing of the BRG callbacks; scatter off.
             long startTicks = Stopwatch.GetTimestamp();
             float brgCallbackMs = _brg.TakeCallbackCpuMs();
             if (!_config.ScatterEnabled)
@@ -235,17 +284,23 @@ namespace Scatter.Rendering.Spike
                 return;
             }
 
+            // 2. Cull view. The culler copies the values; they are sent with the cull commands in step 4.
             Vector3 cameraPosition = camera.transform.position;
             GeometryUtility.CalculateFrustumPlanes(camera, _frustumPlanes);
             _culler.SetView(cameraPosition, _frustumPlanes);
 
-            // Blade shaders: widening by the density at the distance to the cull camera (Phase 1b), in every pass.
+            // 3. Blade shader globals: widening by the density at the distance to the cull camera (Phase 1b), in every
+            // pass. Globals, not material values: every blade material and pass reads the same values.
             bool falloff = _config.DensityFalloff != SpikeDensityFalloff.Off;
             float widenMaxFactor = _config.DensityFalloff == SpikeDensityFalloff.OnWiden ? _config.WidenMaxFactor : 1f;
             Shader.SetGlobalVector(s_DensityDistances, _config.DensityCurve.ToDistancesVector());
             Shader.SetGlobalVector(s_DensityValues, _config.DensityCurve.ToValuesVector(widenMaxFactor));
             Shader.SetGlobalVector(s_CullCameraPosition, cameraPosition);
 
+            // 4. Record the cull. ProfilingScope is a struct: its constructor records a "begin Scatter Cull" marker
+            // into _cmd and its Dispose (end of the using block) records the "end" marker. When the GPU runs the
+            // buffer, the dispatches between the two markers are timed and grouped as "Scatter Cull"
+            // (UnityConcepts: Profiling markers). No allocation: the struct is not boxed.
             _cmd.Clear();
             using (new ProfilingScope(_cmd, s_CullSampler))
             {
@@ -261,25 +316,33 @@ namespace Scatter.Rendering.Spike
                 _culler.RecordFinalize(_cmd);
             }
 
+            // 5. Execute: the recorded commands are queued for the GPU now, ahead of this frame's rendering.
             Graphics.ExecuteCommandBuffer(_cmd);
+
+            // 6. Draws.
             if (_config.Backend == SpikeBackend.Indirect)
             {
-                // BRG submits its draws itself in OnPerformCulling; the baseline queues them every frame.
+                // The baseline queues its draws every frame, for every camera of the frame.
                 long submitTicks = Stopwatch.GetTimestamp();
                 _indirect.Submit(_worldBounds);
                 SubmitCpuMs = TicksToMs(Stopwatch.GetTimestamp() - submitTicks);
             }
             else
             {
+                // BRG submits its draws itself in OnPerformCulling, per view, during rendering (UnityConcepts:
+                // BatchRendererGroup): its CPU time is the callback time measured in step 1.
                 SubmitCpuMs = brgCallbackMs;
             }
 
+            // 7. Debug counters, without waiting for the GPU (design 12.1). The callback runs when the copy is done,
+            // a few frames later (UnityConcepts: AsyncGPUReadback).
             if (readStats && !_readbackPending)
             {
                 _readbackPending = true;
                 AsyncGPUReadback.RequestIntoNativeArray(ref _counterReadback, _culler.Counters, _onCountersRead);
             }
 
+            // 8. CPU time.
             TickCpuMs = TicksToMs(Stopwatch.GetTimestamp() - startTicks);
         }
 
@@ -290,6 +353,7 @@ namespace Scatter.Rendering.Spike
 
         public void Dispose()
         {
+            // A pending readback writes into _counterReadback: wait for it before releasing the array.
             AsyncGPUReadback.WaitAllRequests();
             _brg.Dispose();
             _culler.Dispose();
@@ -379,6 +443,8 @@ namespace Scatter.Rendering.Spike
             });
         }
 
+        // One material per draw: the buffers and values that differ per draw (instances, region start, debug colour)
+        // are material values. Both backends share the material of a draw.
         private Material CreateMaterial(Shader shader, int draw, SpikeInstanceSet instances, int region)
         {
             var material = new Material(shader) { name = shader.name + " " + draw, hideFlags = HideFlags.DontSave };
@@ -390,6 +456,8 @@ namespace Scatter.Rendering.Spike
             return material;
         }
 
+        // Enables, in the selected backend only, the blade draws of the selected draw type and the rock draw. The cull
+        // does not depend on the selection: the three blade draw types share the two blade regions.
         private void ApplyDrawSelection()
         {
             bool brg = _config.Backend == SpikeBackend.Brg;
@@ -416,6 +484,8 @@ namespace Scatter.Rendering.Spike
             }
         }
 
+        // Called by Unity on the main thread, a few frames after the request, once the GPU copy has arrived. The data is
+        // copied out of the readback array, so the next request can reuse it.
         private void OnCountersRead(AsyncGPUReadbackRequest request)
         {
             _readbackPending = false;

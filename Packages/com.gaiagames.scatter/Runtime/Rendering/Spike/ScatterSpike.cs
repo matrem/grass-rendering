@@ -8,10 +8,13 @@ using UnityEngine.InputSystem;
 namespace Scatter.Rendering.Spike
 {
     /// <summary>
-    /// Scene driver of the Phase 1 spike: holds the settings, handles the keys and feeds the debug HUD.
-    /// The work is done by <see cref="ScatterSpikeSystem"/>.
+    /// Scene driver of the Phase 1 spike (scene Spike_Draw): holds the settings, handles the keys and feeds the debug
+    /// HUD. Thin MonoBehaviour: the work is done by <see cref="ScatterSpikeSystem"/>, which it creates in
+    /// <c>OnEnable</c> (all GPU buffers, materials and draws) and disposes in <c>OnDisable</c>.
+    /// Every frame, <c>LateUpdate</c> runs the system once for the cull camera (see the steps there).
     /// Keys: F3 blade draw type, F4 region offset mode, F5 blade count, F6 K, F7 objects, F8 debug view (SpikeDebugView), F9 backend,
     /// F11 density falloff (Phase 1b), F12 shadow casters (Phase 1b).
+    /// Internals: Documentation~/Internals/Spike.md.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ScatterSpike : MonoBehaviour
@@ -202,10 +205,21 @@ namespace Scatter.Rendering.Spike
             _maxDistanceMeters = Mathf.Max(_maxDistanceMeters, _lod1DistanceMeters);
         }
 
+        // Every frame, in LateUpdate: after the camera moved this frame (FlyCamera, benchmark views), before Unity renders.
+        // Steps:
+        // 1. keys: settings changes go to the system at once (F3 to F12);
+        // 2. decide whether to ask for the debug counters this frame: 4 times per second, while the HUD is visible or a
+        //    benchmark forces it;
+        // 3. ScatterSpikeSystem.Tick: records and executes the cull for the cull camera; the draws follow when Unity
+        //    renders the frame;
+        // 4. timings for the HUD: CPU time of Tick, GPU time of the cull and of URP's passes (a few frames late);
+        // 5. HUD status text, only when the counters were asked for and the HUD is visible (allocates a string).
         private void LateUpdate()
         {
-            // LateUpdate: after the camera moved this frame, before rendering.
+            // 1. Keys.
             HandleKeys();
+
+            // 2. Debug counters this frame?
             bool hudVisible = _hud != null && _hud.isActiveAndEnabled && _hud.Visible;
             bool readStats = (hudVisible || ForceStatsReadback) && Time.unscaledTime >= _nextStatsTime;
             if (readStats)
@@ -213,11 +227,16 @@ namespace Scatter.Rendering.Spike
                 _nextStatsTime = Time.unscaledTime + StatsRefreshSeconds;
             }
 
+            // 3. Cull.
             _system.Tick(_cullCamera, readStats);
+
+            // 4. Timings.
             _timings = ScatterStageTimings.NotMeasured;
             _timings.CpuMainMs = _system.TickCpuMs;
             _timings.CullGpuMs = _system.Config.ScatterEnabled ? _system.CullGpuMs : float.NaN;
             _passTimings.Fill(ref _timings);
+
+            // 5. HUD.
             if (_hud != null)
             {
                 _hud.StageTimings = _timings;

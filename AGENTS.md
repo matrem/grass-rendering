@@ -7,8 +7,9 @@ Before any work, read these documents:
 - `Docs/GrassPrototype_Design.md`: **what** is built and **why**. Source of truth for the architecture. Section 2 is the vocabulary; section 16 lists the decisions taken and the open items.
 - `Docs/Implementation/README.md`: **how** and **in which order**: the progress table (the only place with phase status), how the plan is kept up to date, the cross-cutting rules.
 - The file of the **current phase** in `Docs/Implementation/` (items with checkboxes, exit check, Notes), and the Notes of the previous phase. Open older phase files only when a task needs them: their findings are summarized in design 16.1.
-- `Docs/ProjectGuide.md`: what **exists today** and how it works (code map, assemblies, debug tools, tests, settings).
-- `Docs/CodingRules.md`: coding rules (structure, naming, zero allocation per frame, GPU code). Follow them for every change; `.editorconfig` enforces formatting and naming.
+- `Packages/com.gaiagames.scatter/Documentation~/Internals/README.md`: how the package works **today** (classes, frame workflow, Unity APIs used), for its maintainers. The package `README.md` and `Documentation~/Manual` are the user side: how to install and use it.
+- `Docs/ProjectGuide.md`: the **prototype repository** today (layout, scenes, project settings, tests, builds).
+- `Docs/CodingRules.md`: coding rules (structure, naming, zero allocation per frame, GPU code, documentation). Follow them for every change; `.editorconfig` enforces formatting and naming.
 
 ## Workflow
 - Before any work (a phase, an item, a fix or a refactor), present a detailed plan to the user and wait for approval. Ask questions or offer choices when something is ambiguous; do not decide alone.
@@ -19,9 +20,10 @@ Before any work, read these documents:
   - tick the item in its phase file, and update the phase status in the progress table of `Docs/Implementation/README.md`;
   - record deviations and findings in a **Notes** list at the end of the phase file;
   - if a design decision changes, update the design section and its row in design 16.1. Do not reopen a 16.1 decision without new facts; ask the user first;
-  - update `Packages/com.gaiagames.scatter/README.md` when the package's requirements (project settings, dependencies), contents or public usage change: it is what a project importing the package reads;
-  - update `Docs/ProjectGuide.md` so it describes what exists (new or changed classes, assemblies, folders, settings, debug tools, tests), and the status line of `README.md` when a phase changes.
-- Use the vocabulary of design section 2 in code, comments and documents (chunk, cluster, ring, block, arena, rank, blade record...). Add new terms to the vocabulary.
+  - update the package `README.md` and `Documentation~/Manual` when the package's requirements (project settings, dependencies), contents or usage change: it is what a project importing the package reads;
+  - update `Documentation~/Internals` when the package's classes, frame workflow, data flow or Unity APIs change;
+  - update `Docs/ProjectGuide.md` when the prototype repository changes (layout, scenes, settings, tests, builds), and the status line of `README.md` when a phase changes.
+- Use the vocabulary of design section 2 in code, comments and documents (chunk, cluster, ring, block, arena, rank, packed blade...). Add new terms to the vocabulary.
 
 ## Code rules (summary of `Docs/CodingRules.md`)
 - The scatter system lives in the embedded package `Packages/com.gaiagames.scatter` and must not reference terrain code or anything in `Assets`. Prototype-only content (mock terrain, test scenes, player) stays in `Assets`.
@@ -30,6 +32,8 @@ Before any work, read these documents:
 - No per-frame managed allocations; GPU buffers allocated at startup from the quality tier and released in `OnDisable`.
 - Few shader keywords: prefer global uniforms. Hand-written HLSL, no alpha clipping on blades. Every scatter shader has `UniversalForward`, `ShadowCaster`, `DepthOnly`, `DepthNormals` and `MotionVectors` passes.
 - Every new feature comes with its debug support (HUD values, debug view or control, design 12.1/12.2).
+- `public` only for what a user of the package needs; everything else `internal` (spike code excepted).
+- Write code and documents for a maintainer who knows C# and Unity basics but not SRP, BRG or compute shaders: a `///` summary on every type (role, owner, lifetime, when it runs), numbered steps in per-frame methods, comments where an effect happens later or on the GPU, and Unity APIs explained in `Documentation~/Internals/UnityConcepts.md` (CodingRules 6). Never assume an API is understood at first sight.
 
 ## Writing the documents
 - Keep them easy to read: describe only the recommended solution; alternatives go only in the short "Optional experiments" list.

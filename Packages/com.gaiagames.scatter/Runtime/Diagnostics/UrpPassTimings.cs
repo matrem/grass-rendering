@@ -10,6 +10,8 @@ namespace Scatter.Diagnostics
     /// URP records itself have a GPU time (camera, main light shadows, SSAO); the Render Graph pass markers (depth,
     /// colour, motion vectors) have one in the Editor only, whatever the graphics threading mode. Editor and development
     /// players only (profiler markers); NaN when not measured.
+    /// Create one at startup, call <see cref="Fill"/> once per frame, dispose it at the end. A GPU time is reported a
+    /// few frames after the GPU ran the pass (UnityConcepts: Profiling markers).
     /// </summary>
     public sealed class UrpPassTimings : IDisposable
     {
@@ -32,6 +34,7 @@ namespace Scatter.Diagnostics
 
         public UrpPassTimings()
         {
+            // Recording on: Unity keeps the CPU and GPU times of the marker so that gpuElapsedTime can return them.
             SetRecording(true);
         }
 

@@ -11,4 +11,4 @@ RTX 3060 Ti, Direct3D 12, 2560x1440 fullscreen, development player of `Spike_Dra
 | `gpu_markers_20261127_231739.txt` | `-spikeTimingProbe -force-gfx-mt` | Same, render thread without graphics jobs (`kGfxThreadingModeThreaded`). |
 | `gpu_markers_20261127_231853.txt` | `-spikeTimingProbe -force-gfx-direct` | Same, everything on the main thread (`kGfxThreadingModeDirect`). |
 
-CSV columns: `SpikeBenchmarkCsv` and `SpikeBenchmarkMetric` (ProjectGuide 4.3). Scatter cost of a case = its value minus the case without scatter of the same view.
+CSV columns: `SpikeBenchmarkCsv` and `SpikeBenchmarkMetric` (spike internals, `Packages/com.gaiagames.scatter/Documentation~/Internals/Spike.md`, "Benchmark"). Scatter cost of a case = its value minus the case without scatter of the same view.

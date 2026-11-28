@@ -6,8 +6,10 @@ namespace Scatter.Diagnostics
     /// <summary>
     /// Builds the HUD text (design 12.1). Allocates the result string: call at the HUD refresh rate only,
     /// and only while the HUD is visible.
+    /// Created by <see cref="ScatterDebugHud"/> in <c>OnEnable</c>; reuses one <see cref="StringBuilder"/>. The text
+    /// uses UI Toolkit rich text tags: values over the target of the quality tier are red.
     /// </summary>
-    public sealed class ScatterHudText
+    internal sealed class ScatterHudText
     {
         private const string Red = "<color=#FF5050>";
         private const string EndColour = "</color>";

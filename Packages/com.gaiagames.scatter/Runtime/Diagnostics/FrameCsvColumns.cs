@@ -3,8 +3,10 @@ namespace Scatter.Diagnostics
     /// <summary>
     /// Columns of the per-frame CSV (design 12.1): frame values, then scatter timings.
     /// Later phases append their columns here (blade counts, streaming, warnings).
+    /// <see cref="ScatterDebugHud"/> creates its <see cref="ScatterCsvLogger"/> with <see cref="CreateNames"/>, then
+    /// calls <see cref="AddRow"/> once per frame while CSV recording is on.
     /// </summary>
-    public static class FrameCsvColumns
+    internal static class FrameCsvColumns
     {
         public const int Frame = 0;
         public const int FrameTimeMs = 1;
@@ -47,8 +49,8 @@ namespace Scatter.Diagnostics
             };
         }
 
-        /// <summary>Records one frame. Does not allocate.</summary>
-        public static void Record(ScatterCsvLogger logger, int frame, in FrameStats stats, in ScatterStageTimings timings)
+        /// <summary>Adds one CSV row with the values of this frame. Does not allocate.</summary>
+        public static void AddRow(ScatterCsvLogger logger, int frame, in FrameStats stats, in ScatterStageTimings timings)
         {
             logger.BeginRow();
             logger.Set(Frame, frame);

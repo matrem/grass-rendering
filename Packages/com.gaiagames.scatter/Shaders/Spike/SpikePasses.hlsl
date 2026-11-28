@@ -5,6 +5,19 @@
 // Include after an input file (SpikeBladeInput.hlsl or SpikeObjectInput.hlsl) that defines Attributes,
 // SpikeSurface, SpikeComputeSurface and SpikeAlbedo. The pass is chosen with one define per pass:
 // SPIKE_PASS_FORWARD, SPIKE_PASS_SHADOW_CASTER, SPIKE_PASS_DEPTH_ONLY, SPIKE_PASS_DEPTH_NORMALS, SPIKE_PASS_MOTION_VECTORS.
+//
+// Drawn by SpikeBrgRenderer (BRG) or SpikeIndirectRenderer (Graphics.Render*Indirect); URP picks the pass by its
+// LightMode tag in each of its own passes:
+// - UniversalForward (ForwardLit): lit colour, main light with shadows, ambient SH; URP's opaque pass. With depth
+//   priming it reuses the depth of the DepthNormals prepass (ZTest Equal), so each pixel is shaded once.
+// - ShadowCaster: depth into the main light shadow map, once per cascade the draw casts into (BRG split mask).
+// - DepthOnly: depth, for URP's depth prepass when it runs one.
+// - DepthNormals: depth and world normal, for URP's DepthNormals prepass (SSAO reads it).
+// - MotionVectors: screen-space motion for TAA and upscalers; zero motion here (static content).
+// Vertex stage, every pass (SpikeVertex): reads the visible entry of this vertex's blade (SpikeVisibleEntry.hlsl),
+// builds the blade or object from _SpikeInstances (SpikeComputeSurface of the input file), then transforms it.
+// Reads: the material values (UnityPerMaterial), _SpikeInstances, the visible list, the globals _ScatterDebugView and,
+// for blades, the density globals set by ScatterSpikeSystem.Tick.
 
 #if defined(SPIKE_PASS_FORWARD)
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"

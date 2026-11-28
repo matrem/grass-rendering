@@ -8,8 +8,11 @@ namespace Scatter.Diagnostics
     /// Per-frame value logger for scripted camera paths (design 12.1, CSV logger).
     /// Rows are stored in a buffer allocated at construction; recording a row never allocates.
     /// Text is produced only when the run is written out, at the end.
+    /// Created by <see cref="ScatterDebugHud"/> in <c>OnEnable</c>, with the columns of <see cref="FrameCsvColumns"/>.
+    /// A row is written as <see cref="BeginRow"/>, <see cref="Set"/> per column, <see cref="EndRow"/>; columns not set
+    /// stay empty in the file. Rows past the capacity are counted in <see cref="DroppedRows"/>.
     /// </summary>
-    public sealed class ScatterCsvLogger
+    internal sealed class ScatterCsvLogger
     {
         private readonly string[] _columnNames;
         private readonly double[] _values;

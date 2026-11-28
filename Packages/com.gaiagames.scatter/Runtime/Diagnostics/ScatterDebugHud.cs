@@ -10,10 +10,12 @@ using UnityEngine.InputSystem;
 namespace Scatter.Diagnostics
 {
     /// <summary>
-    /// On-screen debug HUD (design 12.1) and CSV recording control. Thin component: sampling, text and logging
-    /// are done by <see cref="FrameStatsSampler"/>, <see cref="ScatterHudText"/> and <see cref="ScatterCsvLogger"/>.
-    /// The text is rebuilt at a low rate and only while visible; sampling and recording never allocate.
-    /// The label is drawn by the <see cref="PanelRenderer"/> of the same GameObject.
+    /// On-screen debug HUD (design 12.1): frame times, GC allocation and scatter timings, with the values over the
+    /// target of the current quality tier in red, and CSV recording of the same values (one row per frame).
+    /// Add it with GameObject > Scatter > Debug HUD; F1 shows or hides it, F2 starts or stops CSV recording.
+    /// A scatter driver sends its timings every frame through <see cref="StageTimings"/> and its own lines through
+    /// <see cref="StatusText"/>. Sampling and recording never allocate; the text is rebuilt at a low rate, only while
+    /// visible. The label is drawn by the <see cref="PanelRenderer"/> of the same GameObject.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(PanelRenderer))]
@@ -83,7 +85,7 @@ namespace Scatter.Diagnostics
         public bool IsRecording => _recording;
 
         /// <summary>Whole-frame values; null while the component is disabled.</summary>
-        public FrameStatsSampler Sampler => _sampler;
+        internal FrameStatsSampler Sampler => _sampler;
 
         /// <summary>Scatter timings to show and record, set every frame by the scatter driver.</summary>
         public ScatterStageTimings StageTimings
@@ -135,7 +137,8 @@ namespace Scatter.Diagnostics
             _label ??= CreateLabel();
             _label.style.display = _visible ? DisplayStyle.Flex : DisplayStyle.None;
 
-            // Invoked at once if the panel is already loaded, then on every UI reload.
+            // PanelRenderer does not expose its root element: the callback receives it. Invoked at once if the panel is
+            // already loaded, then on every UI reload (UnityConcepts: Panel Renderer).
             _panelRenderer = GetComponent<PanelRenderer>();
             _onUIReload ??= OnUIReload;
             _panelRenderer.RegisterUIReloadCallback(_onUIReload);
@@ -154,15 +157,28 @@ namespace Scatter.Diagnostics
             _sampler = null;
         }
 
+        // Every frame. Steps:
+        // 1. keys: F1 shows or hides the HUD, F2 starts or stops recording (writes the CSV on stop);
+        // 2. sample the whole-frame values (FrameStatsSampler);
+        // 3. while recording, add one CSV row: frame values and the scatter timings the driver set this frame;
+        // 4. while visible, at the refresh rate (4 Hz), rebuild the text. The only step that allocates.
+        // The scatter driver may set StageTimings before or after this Update: a row then holds the timings of this
+        // frame or of the previous one, which is fine for values that are already a few frames late.
         private void Update()
         {
+            // 1. Keys.
             HandleKeys();
+
+            // 2. Whole-frame values.
             _sampler.Sample();
+
+            // 3. CSV row.
             if (_recording)
             {
-                FrameCsvColumns.Record(_csvLogger, Time.frameCount, _sampler.Latest, _stageTimings);
+                FrameCsvColumns.AddRow(_csvLogger, Time.frameCount, _sampler.Latest, _stageTimings);
             }
 
+            // 4. HUD text.
             if (_visible && Time.unscaledTime >= _nextRefreshTime)
             {
                 _nextRefreshTime = Time.unscaledTime + 1f / _refreshRateHz;

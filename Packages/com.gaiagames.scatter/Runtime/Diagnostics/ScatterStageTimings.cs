@@ -4,6 +4,9 @@ namespace Scatter.Diagnostics
     /// Scatter timings shown in the HUD (design 12.1, "Scatter timings" group). Times in milliseconds;
     /// NaN means the stage does not exist yet or was not measured. URP pass times are whole passes (scatter and other
     /// content); depth, colour and motion vectors are measured in the Editor only (<see cref="UrpPassTimings"/>).
+    /// The scatter driver fills one value every frame (start from <see cref="NotMeasured"/>, then
+    /// <see cref="UrpPassTimings.Fill"/> for the URP rows) and gives it to <see cref="ScatterDebugHud.StageTimings"/>.
+    /// GPU times are a few frames late.
     /// </summary>
     public struct ScatterStageTimings
     {

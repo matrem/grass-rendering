@@ -30,13 +30,14 @@ Status values: Not started, In progress, Done, Blocked (with the reason).
 - Tick an item `[x]` in its phase file when it is implemented **and** its tests pass. Update the phase status in the table above.
 - When the work differs from the plan, or a phase produces findings (spike results, measurements), add a **Notes** list at the end of that phase file: what changed and why.
 - If a change affects a design decision, update the design document too (the relevant section and the decision table 16.1). The design describes what is true now; git history keeps the past.
-- Update `Docs/ProjectGuide.md` (what exists and how it works) and, when a phase status changes, the status line of `README.md`.
-- Update the package README (`Packages/com.gaiagames.scatter/README.md`) when the package's requirements, contents or public usage change.
+- Update the package documentation (`Docs/CodingRules.md`, section 6): the package `README.md` and `Documentation~/Manual` when requirements, contents or usage change; `Documentation~/Internals` when classes, frame workflow or Unity APIs change.
+- Update `Docs/ProjectGuide.md` when the prototype repository changes and, when a phase status changes, the status line of `README.md`.
 - New work discovered on the way is added as a new item in the right phase file, not kept elsewhere.
 - Items are referred to as "Phase 2 item 11" everywhere; the phase file follows from the phase number.
 
 ## Cross-cutting rules
 - A phase is done only when its unit tests pass.
+- A phase is done only when its documentation is readable (`Docs/CodingRules.md`, section 6): a maintainer can follow one frame of the package using only `Documentation~/Internals` and the code comments, and a user can set the package up using only the README and `Documentation~/Manual`. The user checks this at the phase review.
 - No GPU readback in the steady-state frame. Exceptions: blocking readback in tests, and the non-blocking debug stats readback (design 12.1).
 - All GPU buffers allocated at startup from the quality tier and released in `OnDisable`; checked for leaks.
 - No per-frame managed allocations (`Docs/CodingRules.md`, section 3).
