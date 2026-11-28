@@ -10,14 +10,14 @@ The diagnostics measure the frame and the scatter, show the values on screen and
 
 ```mermaid
 flowchart TB
-    U["ScatterDebugHud.Update"] --> K["1. Keys<br/>F1 show or hide, F2 start or stop recording"]
-    K --> S["2. FrameStatsSampler.Sample<br/>frame time, CPU main and render, GPU, GC alloc"]
+    U["ScatterDebugHud.Update"] --> K["Step 1: keys<br/>F1 show or hide, F2 start or stop recording"]
+    K --> S["Step 2: FrameStatsSampler.Sample<br/>frame time, CPU main and render, GPU, GC alloc"]
     S --> H[("FrameTimeHistory<br/>last 300 frame times")]
     S --> R{"Recording?"}
-    R -- "yes" --> C["3. FrameCsvColumns.AddRow<br/>one row in ScatterCsvLogger"]
+    R -- "yes" --> C["Step 3: FrameCsvColumns.AddRow<br/>one row in ScatterCsvLogger"]
     R -- "no" --> V
     C --> V{"Visible and refresh due?<br/>4 Hz"}
-    V -- "yes" --> T["4. ScatterHudText.Build<br/>text, values over the tier targets in red"]
+    V -- "yes" --> T["Step 4: ScatterHudText.Build<br/>text, values over the tier targets in red"]
     T --> L["Label in the Panel Renderer"]
     D["Scatter driver<br/>(today ScatterSpike)"] -. "StageTimings, StatusText" .-> U
 ```

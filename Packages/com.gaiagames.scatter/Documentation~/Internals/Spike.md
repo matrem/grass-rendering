@@ -62,7 +62,7 @@ sequenceDiagram
     U->>B: OnPerformCulling (main light: one split per shadow cascade)
     B-->>U: draw commands of the shadow casters
     U->>G: URP passes: shadows, depth normals, opaque, motion vectors
-    Note over G: each draw reads its instance count from the draw arguments;<br/>the vertex shader reads the visible list, then the instance
+    Note over G: each draw reads its instance count from the draw arguments,<br/>then the vertex shader reads the visible list, then the instance
 ```
 
 Step by step (the numbers are those of the code comments).
