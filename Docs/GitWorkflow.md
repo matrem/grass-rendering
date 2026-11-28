@@ -62,13 +62,23 @@ After the phase's stop and review, merge through a pull request: it shows the wh
 
 **Pull request on GitHub (recommended)**
 
+A pull request is a GitHub feature, not a git one: it is opened on the website (or with the GitHub CLI, below).
+
 1. Everything committed and pushed: `git status` clean, then `git push`.
-2. Open the pull request, from the command line or on github.com ("Compare & pull request"):
-    ```
-    gh pr create --base main --head phase-2-core --title "Phase 2 - Core pipeline"
-    ```
-3. Review the "Files changed" tab. For `.md` files, the document icon "Display the rich diff" shows the rendered Markdown with additions in green and removals in red.
-4. Click **Merge pull request**.
+2. Open https://github.com/matrem/grass-rendering. After a push, a yellow banner "phase-2-core had recent pushes" offers **Compare & pull request**. Without the banner: **Pull requests > New pull request**, base `main`, compare `phase-2-core`.
+3. Title: `Phase 2 - Core pipeline`, then **Create pull request**.
+4. Review the "Files changed" tab. For `.md` files, the document icon "Display the rich diff" shows the rendered Markdown with additions in green and removals in red.
+5. Click **Merge pull request** (the default, "Create a merge commit"), then **Confirm merge**. Do not pick "Squash and merge" or "Rebase and merge" in the button's menu: they put the phase on `main`'s line without a merge commit, and the phase lane disappears from the history graph. The merge commit keeps the lane for good, even after the branch is deleted (Seeing the history, below).
+
+**GitHub CLI (optional).** `gh` is a separate program from git (Git for Windows does not include it). It opens and reads pull requests from the terminal, and lets an AI agent check them. Install it once, then open a new terminal:
+```
+winget install --id GitHub.cli
+gh auth login        # GitHub.com, HTTPS, login with a web browser
+```
+Then step 2 and 3 become:
+```
+gh pr create --base main --head phase-2-core --title "Phase 2 - Core pipeline"
+```
 
 **Local merge (without GitHub)**
 
@@ -87,12 +97,12 @@ git push
     git tag -a phase-2 -m "Phase 2 - Core pipeline done"
     git push origin phase-2
     ```
-2. Delete the finished branch (only the label: its commits stay in `main`):
+2. Delete the finished branch. **Why:** a branch is only a label on a commit. After the merge every commit of the phase is in `main` and the tag marks its end, so the label adds nothing. Deleting it keeps `git branch` and GitHub's branch list showing only the work in progress, and avoids committing by mistake on a finished branch. Nothing is lost: the history, the commits and the tag stay. SVN comparison: removing a branch folder already merged into trunk, except that git keeps its whole history. It is optional; a kept branch only clutters the lists.
     ```
-    git branch -d phase-2-core
-    git push origin --delete phase-2-core
+    git branch -d phase-2-core                # local label; -d refuses if the branch is not fully merged
+    git push origin --delete phase-2-core     # the copy on GitHub
     ```
-    GitHub can also delete it from the pull request page ("Delete branch").
+    GitHub can also delete it from the merged pull request page (**Delete branch**); the local label then still needs `git branch -d`. `git fetch --prune` removes the local trace (`origin/phase-2-core`) of branches deleted on GitHub.
 3. Start the next phase from `main` (Start a phase, above).
 
 A past phase can be tagged afterwards on its commit, for example Phase 0 (commit `bbb4a2c`):
@@ -127,7 +137,7 @@ On GitHub, the tags are under Code > Tags; each one can be downloaded as a zip o
 
 ## Seeing the history
 
-The history is a straight line until a phase branch is merged into `main`; after that, the graph shows one lane per branch.
+The history is a straight line until a phase branch is merged into `main`; after that, the graph shows one lane per branch. The lanes come from the merge commits (a merge commit has two parents: the previous `main` commit and the last commit of the phase), not from the branch names: deleting a merged branch only removes its label at the top of its lane. The merge message ("Merge pull request #1 from matrem/phase-1-spikes") and the tag still name the phase.
 
 - **VS Code:** Source Control view (Ctrl+Shift+G), **Graph** section: lanes, branches and tags; click a commit to see its files.
 - **gitk** (included with Git for Windows): `gitk --branches --remotes --tags &` in Git Bash.
