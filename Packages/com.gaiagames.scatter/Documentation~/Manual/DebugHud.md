@@ -4,6 +4,8 @@ Part of the [GPU Scatter manual](../../README.md#manual).
 
 The debug HUD shows, on screen, how long each frame takes and how much of it the scatter uses. It can also record the same values to a CSV file, one row per frame, for later analysis.
 
+Contents: [Add it to a scene](#add-it-to-a-scene) · [What it shows](#what-it-shows) · [Record a CSV](#record-a-csv) · [Send your own values to the HUD](#send-your-own-values-to-the-hud) · [Limits](#limits)
+
 ## Add it to a scene
 
 1. **GameObject > Scatter > Debug HUD**. This adds the `ScatterDebugHud` prefab: a `ScatterDebugHud` component and a **Panel Renderer** that draws its text.

@@ -4,7 +4,7 @@ Part of the [package internals](README.md).
 
 The Unity APIs the package relies on that are not obvious at first sight: what each does, how the package uses it, and its pitfalls. Code comments point here with `UnityConcepts: <entry>`. Unity version: 6000.6, URP and Core RP 17.6.
 
-Entries: [Command buffers](#command-buffers) · [Compute shaders](#compute-shaders) · [Graphics buffers](#graphics-buffers) · [Indirect draws](#indirect-draws) · [BatchRendererGroup](#batchrenderergroup) · [Shader globals and material values](#shader-globals-and-material-values) · [Shader keywords](#shader-keywords) · [Profiling markers](#profiling-markers) · [Profiler recorders](#profiler-recorders) · [Frame timing](#frame-timing) · [AsyncGPUReadback](#asyncgpureadback) · [Panel Renderer](#panel-renderer)
+Contents: [Command buffers](#command-buffers) · [Compute shaders](#compute-shaders) · [Graphics buffers](#graphics-buffers) · [Indirect draws](#indirect-draws) · [BatchRendererGroup](#batchrenderergroup) · [Shader globals and material values](#shader-globals-and-material-values) · [Shader keywords](#shader-keywords) · [Profiling markers](#profiling-markers) · [Profiler recorders](#profiler-recorders) · [Frame timing](#frame-timing) · [AsyncGPUReadback](#asyncgpureadback) · [Panel Renderer](#panel-renderer)
 
 ---
 

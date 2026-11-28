@@ -8,6 +8,8 @@ What it draws: up to 4M grass blades (no generation: test instances spread evenl
 
 Unity APIs used, explained in [UnityConcepts.md](UnityConcepts.md): command buffers, compute shaders, graphics buffers, indirect draws, BatchRendererGroup, profiling markers, AsyncGPUReadback, shader globals.
 
+Contents: [The main objects](#the-main-objects) · [Startup](#startup) · [One frame](#one-frame) · [The GPU cull](#the-gpu-cull) · [Buffers](#buffers) · [Draws](#draws) · [K blades per instance](#k-blades-per-instance) · [How a vertex finds its blade](#how-a-vertex-finds-its-blade) · [Cost levers (Phase 1b)](#cost-levers-phase-1b) · [Controls](#controls) · [Benchmark](#benchmark) · [Classes](#classes)
+
 ## The main objects
 
 ```mermaid
@@ -134,11 +136,39 @@ Every buffer has a name starting with "Scatter Spike", visible in RenderDoc and 
 
 Draw index of a blade draw = draw type x 2 + LOD (`GetDrawIndex`). The three blade draw types share the two blade regions: the cull does not depend on the selection, and only the selected type's draws are enabled. Phase 1 chose the procedural indexed draws (K = 16) for blades and mesh indirect for objects (design 6.3).
 
+## K blades per instance
+
+The key idea of the blade draws, kept for the real pipeline (design 6.3, `BladeMeshFactory`).
+
+**The problem.** A blade has very few vertices: 7 at LOD0 (3 segments), 5 at LOD1. Drawn the usual way, one instance per blade, a frame has millions of tiny instances, and GPUs handle that badly. The likely reasons: the vertex work of one instance is too small to fill the GPU's vertex hardware, and each instance has a fixed cost. Phase 1 measured the result: one mesh instance per blade costs about 19% more GPU time than K blades per instance.
+
+**The idea.** One instance draws **K blades** instead of one (K = 16 by default). The GPU then sees K times fewer instances, each K times larger. There is no mesh: the vertex shader builds each blade from its vertex ID.
+
+**How one instance draws K blades.** A procedural indexed draw has an index buffer and no vertex buffer. The index buffer (built once by `BladeMeshFactory.CreateMultiBladeIndexBuffer`) holds the triangles of one blade template, repeated for blades 0 to K - 1, with the vertex IDs of blade `b` starting at `b x 8`:
+
+| | Blade 0 | Blade 1 | Blade 2 | ... |
+|---|---|---|---|---|
+| Vertex IDs used (LOD0, 7 vertices) | 0 to 6 | 8 to 14 | 16 to 22 | ... |
+| Indices (5 triangles = 15 indices per blade) | 15 | 15 | 15 | ... |
+
+- 8, not 7: a power of two, so the shader splits `SV_VertexID` with a shift and a mask, `b = id >> 3` and template vertex `= id & 7`, instead of an integer division. ID 7, 15, 23... are never used.
+- Indexed, not a plain vertex list: the GPU runs the vertex shader once per vertex ID and reuses the result for the triangles that share it. 7 vertex shader runs per LOD0 blade instead of 15 for a non-indexed draw (3 per triangle). That is why non-indexed procedural draws were the slowest in Phase 1.
+- The buffer is built for the largest K (64); a draw with a smaller K uses only its first `15 x K` indices.
+
+**What the cull writes.** The visible list does not change: one entry per visible blade, in the region of its LOD. Only the draw arguments differ (`FinalizeSpikeArgs`):
+- index count per instance = 15 x K (LOD0) or 9 x K (LOD1);
+- instance count = visible blades / K, rounded up;
+- the last instance may have fewer than K blades: the cull writes an **empty entry** (`0xFFFFFFFF`) in the free places after the last blade. The vertex shader collapses an empty blade to a point, so no triangle is drawn. Region capacities are multiples of 64, the largest K, so the padding always stays inside its region.
+
+**What the vertex shader reads.** Instance `i`, blade `b` of the instance, reads visible entry `region start + i x K + b` (`SpikeLoadVisibleEntry`), then the instance it points to. With BRG, the shader takes the region start from `GetDOTSIndirectVisibleIndex()` and reads the entry with `LoadDOTSIndirectInstanceIndex` ([BatchRendererGroup](UnityConcepts.md#batchrenderergroup)).
+
+**Why K = 16** (Phase 1 S3, BRG, 4M blades, frame GPU time): K = 2: 16.7 ms, 4: 15.3, 8: 13.9, **16: 11.9**, 32: 12.0, 64: 12.0. The gain stops at 16. Against one mesh instance per blade (14.7 ms) it is about 19% faster, mostly in the shadow pass (-28%), where the cost is vertex work only. Change K with F6 to see it.
+
 ## How a vertex finds its blade
 
 Shaders: `SpikeBladeMesh`, `SpikeBladeProcedural`, `SpikeObject`, each with the five passes of `SpikePasses.hlsl`.
 
-1. **Which blade of the instance.** Procedural indexed draws: the index buffer gives vertex IDs `b x 8 + template vertex`, so `b = SV_VertexID >> 3` and the template vertex is `SV_VertexID & 7`. Other draws: one blade per instance.
+1. **Which blade of the instance.** Procedural indexed draws: the index buffer gives vertex IDs `b x 8 + template vertex`, so `b = SV_VertexID >> 3` and the template vertex is `SV_VertexID & 7` ([K blades per instance](#k-blades-per-instance)). Other draws: one blade per instance.
 2. **Visible entry** (`SpikeVisibleEntry.hlsl`): the entry `region start + instance x K + b` of the visible list. With BRG the region start is the command's `visibleOffset` and BRG binds the list; with the Indirect backend both come from the material. An empty entry (padding) collapses the blade to a point: no triangle is drawn.
 3. **Instance:** the entry is an index into the instance buffer: position and yaw.
 4. **Blade** (`SpikeBladeInput.hlsl`): height and width varied by a hash of the index, widened at distance (Phase 1b), turned by the yaw, curved, and placed. Objects: `SpikeObjectInput.hlsl`.

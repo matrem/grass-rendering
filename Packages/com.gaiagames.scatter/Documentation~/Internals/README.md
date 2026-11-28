@@ -6,6 +6,8 @@ How the package works inside, for the developers who maintain or extend it. User
 
 The target architecture and the reasons behind it are in the prototype's design document (`Docs/GrassPrototype_Design.md` of the `grass-rendering` repository, "design 6.2" below). Its section 2 is the vocabulary used here and in the code.
 
+Contents: [Reading order](#reading-order) · [What runs today](#what-runs-today) · [Folders and assemblies](#folders-and-assemblies) · [Main classes](#main-classes) · [Conventions in the code](#conventions-in-the-code) · [Tests](#tests)
+
 ## Reading order
 
 | Page | Content |
@@ -13,7 +15,7 @@ The target architecture and the reasons behind it are in the prototype's design 
 | This page | Folders, assemblies, the main classes and who owns them, conventions, tests |
 | [UnityConcepts.md](UnityConcepts.md) | The Unity APIs used: command buffers, compute shaders, indirect draws, BRG, profiling markers... |
 | [Diagnostics.md](Diagnostics.md) | How the debug HUD, the CSV logger and the GPU timings work |
-| [Spike.md](Spike.md) | The Phase 1 spike: one frame step by step, its buffers and draws, the cost levers and the benchmark. Replaced in Phase 2 |
+| [Spike.md](Spike.md) | The Phase 1 spike: one frame step by step, its buffers and draws, [K blades per instance](Spike.md#k-blades-per-instance) (kept for Phase 2), the cost levers and the benchmark. Replaced in Phase 2 |
 
 ## What runs today
 

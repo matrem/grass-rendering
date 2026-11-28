@@ -9,6 +9,8 @@ Work happens on **one branch per phase** of the [implementation plan](Implementa
 | Tag | `phase-<number>` on the merge commit in `main`: `phase-0`, `phase-1` |
 | Commit | Small steps (one item, one fix), message `Phase 2 - item 3: arena and block pools` |
 
+Contents: [Coming from SVN](#coming-from-svn) · [Start a phase](#start-a-phase) · [During the phase](#during-the-phase) · [End of the phase: merge into main](#end-of-the-phase-merge-into-main) · [After the merge: tag, then clean up](#after-the-merge-tag-then-clean-up) · [Using the tags](#using-the-tags) · [Special cases](#special-cases) · [Seeing the history](#seeing-the-history) · [Reviewing diffs in VS Code](#reviewing-diffs-in-vs-code)
+
 ## Coming from SVN
 
 | SVN | Git |

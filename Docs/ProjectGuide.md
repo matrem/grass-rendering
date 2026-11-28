@@ -16,6 +16,8 @@ The other documents of the repository:
 
 Current state: **Phase 1 done** (spikes) and **Phase 1b done** (cost investigation); next: Phase 2 (core pipeline). On top of the Phase 0 skeleton (debug tools, quality tiers, bootstrap scene, tests, build script), the BRG draw spike draws millions of blades and small rocks with three draw command types, with the Phase 1b cost levers: density falloff, widening and shadow caster presets. The spike code is replaced in Phase 2.
 
+Contents: [1. What is built](#1-what-is-built) · [2. Repository layout](#2-repository-layout) · [3. Assemblies](#3-assemblies) · [4. Prototype content](#4-prototype-content) · [5. Project settings that matter](#5-project-settings-that-matter) · [6. Tests](#6-tests) · [7. Building](#7-building) · [8. Known issues](#8-known-issues) · [9. Keeping this guide up to date](#9-keeping-this-guide-up-to-date)
+
 ---
 
 ## 1. What is built

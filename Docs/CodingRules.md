@@ -3,6 +3,8 @@
 Rules for all code of the project. Goal: code that is coherent, easy to read, and fast, with **zero managed allocation per frame** on the CPU side.
 Design section references (e.g. 12.1) point to `GrassPrototype_Design.md`.
 
+Contents: [1. Structure](#1-structure) · [2. Naming and readability](#2-naming-and-readability) · [3. CPU performance and garbage collection](#3-cpu-performance-and-garbage-collection) · [4. GPU and shader code](#4-gpu-and-shader-code) · [5. Unity specifics](#5-unity-specifics) · [6. Documentation](#6-documentation) · [7. Before committing](#7-before-committing)
+
 ---
 
 ## 1. Structure
@@ -108,6 +110,8 @@ A Manual page never links into Internals: if a user needs an internal to use the
 - **HLSL.** Every kernel and every shader pass has a header comment: what it computes, the thread mapping (one thread per...), the buffers and globals it reads and writes, and the C# class that dispatches or draws it.
 
 **Writing.** Short sentences, one idea each; the vocabulary of design 2; Mermaid diagrams top to bottom. Describe what the code does today, not what it did before.
+- A page of more than one screen (about 60 lines) with five sections or more starts with a **contents line**: `Contents: [Section](#section) · [Next section](#next-section)`, placed just before the first section. Update it when a section is added, renamed or removed.
+- Mermaid: no `;` in a sequence diagram text (it ends the statement), and no label starting with `1. ` (read as a Markdown list): write `Step 1: ...`.
 
 ## 7. Before committing
 

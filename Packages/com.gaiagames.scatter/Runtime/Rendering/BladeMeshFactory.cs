@@ -10,7 +10,8 @@ namespace Scatter.Rendering
     /// which rebuilds the same template from SV_VertexID for procedural draws.
     /// Also builds the multi-blade index buffer of procedural indexed draws: K copies of the template's triangles,
     /// blade b using vertex IDs b x <see cref="MultiBladeVertexStride"/> + template vertex, so one instance draws K
-    /// blades (design 6.3). Called at startup only (allocates); the caller owns and destroys the mesh or buffer.
+    /// blades (design 6.3; why and how: Documentation~/Internals/Spike.md, "K blades per instance").
+    /// Called at startup only (allocates); the caller owns and destroys the mesh or buffer.
     /// </summary>
     internal static class BladeMeshFactory
     {

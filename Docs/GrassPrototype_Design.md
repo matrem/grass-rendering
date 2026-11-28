@@ -7,6 +7,8 @@
 | GPUs | Test: RTX 3060 Ti. Target: RTX 5070 Ti. Reference resolution 1440p |
 | Purpose | Validate a GPU-driven procedural scatter system (grass, flowers, moss, small rocks, bushes) on terrain and meshes, with wind, player interaction and shadows, usable in a streamed open world. Measure it to choose the production architecture. |
 
+Contents: [1. Goals](#1-goals) · [2. Vocabulary](#2-vocabulary) · [3. How it works](#3-how-it-works-overview) · [4. Ground sources](#4-ground-sources) · [5. Chunks, rings and memory](#5-chunks-rings-and-memory) · [6. Per-frame culling and drawing](#6-per-frame-culling-and-drawing) · [7. Layers](#7-layers) · [8. Shading, animation, interaction](#8-shading-animation-interaction) · [9. Scope boundaries](#9-scope-boundaries) · [10. Performance](#10-performance) · [11. Test scenes](#11-test-scenes) · [12. Metrics, debug tools and acceptance](#12-metrics-debug-tools-and-acceptance) · [13. Risks](#13-risks) · [14. Optional experiments](#14-optional-experiments-only-if-profiling-asks-for-them) · [15. Prior art and references](#15-prior-art-and-references) · [16. Decisions and open items](#16-decisions-and-open-items)
+
 ---
 
 ## 1. Goals
