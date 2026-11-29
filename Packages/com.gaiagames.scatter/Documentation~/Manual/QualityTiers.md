@@ -6,7 +6,7 @@ A quality tier is the set of scatter settings for one class of GPU: how dense th
 
 ## Create a tier
 
-1. **Assets > Create > Scatter > Scatter Quality**, one asset per GPU class (for example `ScatterQuality_RTX3060Ti`).
+1. **Assets > Create > GaiaGames > Scatter > Scatter Quality**, one asset per GPU class (for example `ScatterQuality_RTX3060Ti`).
 2. Set the values below.
 3. Give the assets, in the order of **Project Settings > Quality**, to every component that takes a quality list (today: the scatter driver, [Scatter in the debug HUD](DebugHud.md)). Levels past the end of the list use the last asset.
 

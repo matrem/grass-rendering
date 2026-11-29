@@ -27,7 +27,7 @@ Contents: [Add it to a scene](#add-it-to-a-scene) · [Targets](#targets) · [Wha
 
 A **Diagnostics Targets** asset holds the limits of one class of hardware. A value over its limit is shown in red.
 
-1. **Assets > Create > Diagnostics > Diagnostics Targets**, one asset per class of hardware (for example `DiagnosticsTargets_RTX3060Ti`).
+1. **Assets > Create > GaiaGames > Diagnostics Targets**, one asset per class of hardware (for example `DiagnosticsTargets_RTX3060Ti`).
 2. Set the values below. A limit of 0 means "no limit".
 3. In the **Debug Hud** component, fill **Targets Per Quality Level** with one asset per Unity quality level, in the order of **Project Settings > Quality**. Levels past the end of the list use the last asset.
 

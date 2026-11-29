@@ -9,7 +9,7 @@ namespace GaiaGames.Diagnostics
     /// Not sealed: a project can derive from it to add the targets of its own <see cref="HudSection"/>s, which read
     /// them from <see cref="HudTextWriter.Targets"/>.
     /// </summary>
-    [CreateAssetMenu(menuName = "Diagnostics/Diagnostics Targets", fileName = "DiagnosticsTargets")]
+    [CreateAssetMenu(menuName = "GaiaGames/Diagnostics Targets", fileName = "DiagnosticsTargets")]
     public class DiagnosticsTargets : ScriptableObject
     {
         [Header("Frame")]

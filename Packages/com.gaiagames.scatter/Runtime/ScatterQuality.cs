@@ -6,7 +6,7 @@ namespace GaiaGames.Scatter
     /// Settings of one quality tier (design 2: quality tier; design 12: targets).
     /// GPU buffers are sized from these values at startup.
     /// </summary>
-    [CreateAssetMenu(menuName = "Scatter/Scatter Quality", fileName = "ScatterQuality")]
+    [CreateAssetMenu(menuName = "GaiaGames/Scatter/Scatter Quality", fileName = "ScatterQuality")]
     public sealed class ScatterQuality : ScriptableObject
     {
         private const float MinRingWidthMeters = 1f;
