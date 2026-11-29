@@ -1,6 +1,6 @@
 using GaiaGames.Diagnostics;
 
-namespace Scatter.Diagnostics
+namespace GaiaGames.Scatter.Diagnostics
 {
     /// <summary>
     /// The scatter's group in the debug HUD of the diagnostics package (design 12.1): its timings, red when over the

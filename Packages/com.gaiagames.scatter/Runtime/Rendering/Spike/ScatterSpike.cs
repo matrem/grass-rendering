@@ -1,12 +1,12 @@
 using System.Text;
 using GaiaGames.Diagnostics;
-using Scatter.Diagnostics;
+using GaiaGames.Scatter.Diagnostics;
 using UnityEngine;
 #if SCATTER_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// Scene driver of the Phase 1 spike (scene Spike_Draw): holds the settings, handles the keys and feeds the debug

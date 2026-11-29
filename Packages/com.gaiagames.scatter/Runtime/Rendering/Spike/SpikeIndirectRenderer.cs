@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// Phase 1 spike baseline backend (design 6.3): the same draws as <see cref="SpikeBrgRenderer"/>, submitted every

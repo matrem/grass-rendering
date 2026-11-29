@@ -1,6 +1,6 @@
 # Phase 1 spike internals
 
-Part of the [package internals](README.md). Code: `Runtime/Rendering/Spike` (namespace `Scatter.Rendering.Spike`) and `Shaders/Spike`. Scene: `Assets/Scenes/Spike_Draw.unity` of the prototype.
+Part of the [package internals](README.md). Code: `Runtime/Rendering/Spike` (namespace `GaiaGames.Scatter.Rendering.Spike`) and `Shaders/Spike`. Scene: `Assets/Scenes/Spike_Draw.unity` of the prototype.
 
 **Temporary code.** The spike answered the questions of Phase 1 and 1b of the prototype: does BRG draw indirect commands from our own GPU buffers, which draw command type suits blades and objects, and what each cost lever saves (design 6.3, 10.1). Phase 2 replaces it with the real pipeline. `BladeMeshFactory` and `ScatterHudSection` stay.
 

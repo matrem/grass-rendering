@@ -76,8 +76,8 @@ Each code folder has an **Assembly Definition** (`.asmdef`): Unity compiles the 
 flowchart TB
     INPUT["Unity.InputSystem"]
     DG["GaiaGames.Diagnostics.Runtime<br/>diagnostics package"]
-    RT["Scatter.Runtime<br/>scatter package"]
-    ED["Scatter.Editor<br/>scatter package, Editor only, no script today"]
+    RT["GaiaGames.Scatter.Runtime<br/>scatter package"]
+    ED["GaiaGames.Scatter.Editor<br/>scatter package, Editor only, no script today"]
     PR["Prototype<br/>Assets, all platforms"]
     PE["Prototype.Editor<br/>Assets, Editor only"]
 
@@ -151,8 +151,8 @@ The tests are those of the two packages; their list and conventions are in the i
 
 | Run | What runs | When |
 |---|---|---|
-| **Edit Mode** | `Scatter.Tests` and `GaiaGames.Diagnostics.Tests` in the Editor, without Play mode. No frame loop: `Update` is not called, a `[UnityTest]` can only wait for Editor updates. | On every change (fast): pure logic, allocation tests. |
-| **Play Mode in the Editor** | `Scatter.Tests.PlayMode` and `GaiaGames.Diagnostics.Tests.PlayMode`. The Test Runner enters Play mode in a temporary empty scene, runs the tests with the frame loop, then restores your scene. | When code depends on frames: MonoBehaviours, UI, GPU work. |
+| **Edit Mode** | `GaiaGames.Scatter.Tests` and `GaiaGames.Diagnostics.Tests` in the Editor, without Play mode. No frame loop: `Update` is not called, a `[UnityTest]` can only wait for Editor updates. | On every change (fast): pure logic, allocation tests. |
+| **Play Mode in the Editor** | `GaiaGames.Scatter.Tests.PlayMode` and `GaiaGames.Diagnostics.Tests.PlayMode`. The Test Runner enters Play mode in a temporary empty scene, runs the tests with the frame loop, then restores your scene. | When code depends on frames: MonoBehaviours, UI, GPU work. |
 | **Play Mode in a player** | The same Play Mode tests, in a temporary Windows player that Unity builds, runs and closes; the results come back to the Editor. | Before closing a phase, and for rendering work: shader variant stripping (strict matching is on), frame timing, other player-only behaviour. |
 
 - GPU tests need a graphics device: never run the tests with `-nographics`.

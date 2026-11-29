@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Scatter
+namespace GaiaGames.Scatter
 {
     /// <summary>
     /// Settings of one quality tier (design 2: quality tier; design 12: targets).

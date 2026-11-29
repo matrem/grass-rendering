@@ -1,18 +1,14 @@
 {
-  "name": "Scatter.Tests",
-  "rootNamespace": "Scatter.Tests",
+  "name": "GaiaGames.Scatter.Tests.PlayMode",
+  "rootNamespace": "GaiaGames.Scatter.Tests.PlayMode",
   "references": [
-    "Scatter.Runtime",
+    "GaiaGames.Scatter.Runtime",
     "GaiaGames.Diagnostics.Runtime",
-    "Unity.RenderPipelines.Universal.Runtime",
-    "UnityEngine.TestRunner",
-    "UnityEditor.TestRunner"
+    "UnityEngine.TestRunner"
   ],
-  "includePlatforms": [
-    "Editor"
-  ],
+  "includePlatforms": [],
   "excludePlatforms": [],
-  "allowUnsafeCode": true,
+  "allowUnsafeCode": false,
   "overrideReferences": true,
   "precompiledReferences": [
     "nunit.framework.dll"

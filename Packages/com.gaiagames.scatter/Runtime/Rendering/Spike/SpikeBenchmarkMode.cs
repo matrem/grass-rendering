@@ -1,4 +1,4 @@
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>Runs of the spike benchmark, chosen by the command line flag.</summary>
     public enum SpikeBenchmarkMode

@@ -148,7 +148,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 57169210ba726714887089f9b45f48b6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Scatter.Runtime::Scatter.Rendering.Spike.ScatterSpike
+  m_EditorClassIdentifier: GaiaGames.Scatter.Runtime::GaiaGames.Scatter.Rendering.Spike.ScatterSpike
   _resources: {fileID: 11400000, guid: d37068d458b39d34da2b1bdb56e89c31, type: 2}
   _cullCamera: {fileID: 1999715147}
   _hud: {fileID: 2018861910}
@@ -201,7 +201,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 530599e12766ea64587e6426a429ec0a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Scatter.Runtime::Scatter.Rendering.Spike.SpikeBenchmark
+  m_EditorClassIdentifier: GaiaGames.Scatter.Runtime::GaiaGames.Scatter.Rendering.Spike.SpikeBenchmark
   _spike: {fileID: 373400071}
   _hud: {fileID: 2018861910}
   _viewPositions:

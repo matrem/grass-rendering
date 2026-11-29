@@ -1,4 +1,4 @@
-namespace Scatter.Diagnostics
+namespace GaiaGames.Scatter.Diagnostics
 {
     /// <summary>
     /// The scatter's own timings (design 12.1, "Scatter timings" group): CPU main-thread time and the GPU time of the

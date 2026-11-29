@@ -2,7 +2,7 @@
 
 Part of the [package internals](README.md). How a user connects the scatter to the HUD: [Manual: Scatter in the debug HUD](../Manual/DebugHud.md).
 
-The debug HUD, the CSV logger and the frame and URP timings are the **Diagnostics** package (`com.gaiagames.diagnostics`), which the scatter depends on. How the HUD works, its frame steps and its sections are in the [diagnostics internals](../../../com.gaiagames.diagnostics/Documentation~/Internals/README.md). The scatter adds its values through one **HUD section** (design 12.1), in `Runtime/Diagnostics`, namespace `Scatter.Diagnostics`.
+The debug HUD, the CSV logger and the frame and URP timings are the **Diagnostics** package (`com.gaiagames.diagnostics`), which the scatter depends on. How the HUD works, its frame steps and its sections are in the [diagnostics internals](../../../com.gaiagames.diagnostics/Documentation~/Internals/README.md). The scatter adds its values through one **HUD section** (design 12.1), in `Runtime/Diagnostics`, namespace `GaiaGames.Scatter.Diagnostics`.
 
 ## Classes
 

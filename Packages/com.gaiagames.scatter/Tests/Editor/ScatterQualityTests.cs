@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-namespace Scatter.Tests
+namespace GaiaGames.Scatter.Tests
 {
     public sealed class ScatterQualityTests
     {

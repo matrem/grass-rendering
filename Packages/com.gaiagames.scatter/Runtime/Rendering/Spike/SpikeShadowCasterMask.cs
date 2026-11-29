@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>Which shadow splits (cascades) a blade draw of a given LOD casts into, for a <see cref="SpikeShadowCasters"/> preset.</summary>
     public static class SpikeShadowCasterMask

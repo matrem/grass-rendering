@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// One draw submitted by <see cref="SpikeIndirectRenderer"/>: a region of the visible list drawn with one

@@ -1,10 +1,10 @@
 using NUnit.Framework;
-using Scatter.Rendering.Spike;
+using GaiaGames.Scatter.Rendering.Spike;
 using UnityEngine;
 using UnityEngine.TestTools.Constraints;
 using Is = UnityEngine.TestTools.Constraints.Is;
 
-namespace Scatter.Tests.Rendering.Spike
+namespace GaiaGames.Scatter.Tests.Rendering.Spike
 {
     public sealed class ScatterSpikeSystemTests
     {

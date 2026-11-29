@@ -1,12 +1,12 @@
 using System.Collections;
 using NUnit.Framework;
 using GaiaGames.Diagnostics;
-using Scatter.Diagnostics;
-using Scatter.Rendering.Spike;
+using GaiaGames.Scatter.Diagnostics;
+using GaiaGames.Scatter.Rendering.Spike;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace Scatter.Tests.PlayMode.Rendering.Spike
+namespace GaiaGames.Scatter.Tests.PlayMode.Rendering.Spike
 {
     /// <summary>A short benchmark (one view, small counts, few frames) on a real spike system.</summary>
     public sealed class SpikeBenchmarkRunnerTests

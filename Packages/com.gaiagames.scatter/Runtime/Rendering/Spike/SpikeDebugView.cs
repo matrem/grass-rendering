@@ -1,4 +1,4 @@
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// Debug views of the spike shaders (design 12.2), selected by the global shader value _ScatterDebugView.

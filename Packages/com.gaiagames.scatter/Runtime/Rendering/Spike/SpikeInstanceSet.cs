@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// GPU buffer of spike instances (xyz = world position, w = yaw), filled once on the GPU by

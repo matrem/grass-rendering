@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Scatter.Rendering.Spike;
+using GaiaGames.Scatter.Rendering.Spike;
 using Unity.Collections;
 using UnityEditor;
 using UnityEngine;
@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 using UnityEngine.TestTools.Constraints;
 using Is = UnityEngine.TestTools.Constraints.Is;
 
-namespace Scatter.Tests.Rendering.Spike
+namespace GaiaGames.Scatter.Tests.Rendering.Spike
 {
     /// <summary>The body of the BRG culling callback: which commands are written for each view.</summary>
     public sealed unsafe class SpikeBrgRendererTests
@@ -28,8 +28,8 @@ namespace Scatter.Tests.Rendering.Spike
             _culler = new SpikeCuller(AssetDatabase.LoadAssetAtPath<ComputeShader>(ComputePath), new[] { 128, 128 }, 4);
             _renderer = new SpikeBrgRenderer(_culler, new Bounds(Vector3.zero, Vector3.one * 100f), 4);
             _material = new Material(AssetDatabase.LoadAssetAtPath<Shader>(ShaderPath));
-            _mesh = Scatter.Rendering.BladeMeshFactory.CreateBladeMesh(3, "Test Blade");
-            _indexBuffer = Scatter.Rendering.BladeMeshFactory.CreateMultiBladeIndexBuffer(3, 4, "Test Index Buffer");
+            _mesh = GaiaGames.Scatter.Rendering.BladeMeshFactory.CreateBladeMesh(3, "Test Blade");
+            _indexBuffer = GaiaGames.Scatter.Rendering.BladeMeshFactory.CreateMultiBladeIndexBuffer(3, 4, "Test Index Buffer");
             BatchMaterialID material = _renderer.RegisterMaterial(_material);
             BatchMeshID mesh = _renderer.RegisterMesh(_mesh);
 

@@ -1,6 +1,6 @@
 using GaiaGames.Diagnostics;
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// Collects the per-frame values of one benchmark case and summarises them (median, 99th percentile).

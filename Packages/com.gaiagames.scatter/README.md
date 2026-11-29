@@ -4,7 +4,7 @@ GPU-driven procedural scatter (grass, flowers, moss, small rocks, bushes) for UR
 
 The package has **no dependency on any terrain code**: a terrain connects through a small adapter. It is developed in the `grass-rendering` prototype and is meant to be imported as is into the production project.
 
-> **Status: version 0.2.0, prototype.** What a project can use today: the **quality tier** settings and the scatter rows of the debug HUD (the HUD itself is the `com.gaiagames.diagnostics` package). The scatter itself (chunks, generation, layers, terrain adapter) comes with the next phases of the prototype. The package also holds the Phase 1 test code (`Runtime/Rendering/Spike`, `Shaders/Spike`), which will be removed: do not build on it.
+> **Status: version 0.3.0, prototype.** Code: assemblies `GaiaGames.Scatter.*`, namespace `GaiaGames.Scatter`. What a project can use today: the **quality tier** settings and the scatter rows of the debug HUD (the HUD itself is the `com.gaiagames.diagnostics` package). The scatter itself (chunks, generation, layers, terrain adapter) comes with the next phases of the prototype. The package also holds the Phase 1 test code (`Runtime/Rendering/Spike`, `Shaders/Spike`), which will be removed: do not build on it.
 
 ## Requirements
 

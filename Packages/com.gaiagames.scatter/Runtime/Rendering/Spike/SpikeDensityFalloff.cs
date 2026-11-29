@@ -1,4 +1,4 @@
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>Phase 1b density falloff of the spike blades (design 5.2, 5.3), cycled with F11.</summary>
     public enum SpikeDensityFalloff

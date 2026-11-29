@@ -27,15 +27,15 @@ The pipeline that replaces the spike is described in the design, sections 3 to 6
 
 | Folder | Assembly | Content |
 |---|---|---|
-| `Runtime/` | `Scatter.Runtime` | `ScatterQuality` (settings of one quality tier), `ScatterShadowMode`, `AssemblyInfo` (internals visible to the tests) |
-| `Runtime/Diagnostics/` | `Scatter.Runtime` | `ScatterHudSection` and `ScatterStageTimings`: the scatter's group in the debug HUD of the diagnostics package |
-| `Runtime/Rendering/` | `Scatter.Runtime` | `BladeMeshFactory`: blade mesh LODs and K-blade index buffers (kept for Phase 2) |
-| `Runtime/Rendering/Spike/` | `Scatter.Runtime` | Phase 1 and 1b spike, namespace `Scatter.Rendering.Spike`. Its `Resources/` folder holds the spike resources asset (included in every build while it exists) |
-| `Runtime/Ground`, `Chunks`, `Compute`, `Wind`, `Interaction` | `Scatter.Runtime` | Empty, filled by the next phases |
+| `Runtime/` | `GaiaGames.Scatter.Runtime` | `ScatterQuality` (settings of one quality tier), `ScatterShadowMode`, `AssemblyInfo` (internals visible to the tests) |
+| `Runtime/Diagnostics/` | `GaiaGames.Scatter.Runtime` | `ScatterHudSection` and `ScatterStageTimings`: the scatter's group in the debug HUD of the diagnostics package |
+| `Runtime/Rendering/` | `GaiaGames.Scatter.Runtime` | `BladeMeshFactory`: blade mesh LODs and K-blade index buffers (kept for Phase 2) |
+| `Runtime/Rendering/Spike/` | `GaiaGames.Scatter.Runtime` | Phase 1 and 1b spike, namespace `GaiaGames.Scatter.Rendering.Spike`. Its `Resources/` folder holds the spike resources asset (included in every build while it exists) |
+| `Runtime/Ground`, `Chunks`, `Compute`, `Wind`, `Interaction` | `GaiaGames.Scatter.Runtime` | Empty, filled by the next phases |
 | `Shaders/Spike/` | | Spike cull compute, spike shaders and their HLSL includes |
-| `Editor/` | `Scatter.Editor` | Empty, kept for the editor tools of the next phases (Unity does not compile an assembly without scripts and logs it) |
-| `Tests/Editor/` | `Scatter.Tests` | Edit Mode tests |
-| `Tests/Runtime/` | `Scatter.Tests.PlayMode` | Play Mode tests |
+| `Editor/` | `GaiaGames.Scatter.Editor` | Empty, kept for the editor tools of the next phases (Unity does not compile an assembly without scripts and logs it) |
+| `Tests/Editor/` | `GaiaGames.Scatter.Tests` | Edit Mode tests |
+| `Tests/Runtime/` | `GaiaGames.Scatter.Tests.PlayMode` | Play Mode tests |
 | `Documentation~/` | | This documentation. The `~` suffix: Unity does not import the folder as assets |
 
 ```mermaid
@@ -43,10 +43,10 @@ flowchart TB
     URP["Unity.RenderPipelines.Core.Runtime<br/>Unity.RenderPipelines.Universal.Runtime"]
     DIAG["GaiaGames.Diagnostics.Runtime<br/>diagnostics package"]
     INPUT["Unity.InputSystem<br/>optional"]
-    RT["Scatter.Runtime<br/>all platforms"]
-    ED["Scatter.Editor<br/>Editor only"]
-    TE["Scatter.Tests<br/>Edit Mode tests"]
-    TP["Scatter.Tests.PlayMode<br/>Play Mode tests"]
+    RT["GaiaGames.Scatter.Runtime<br/>all platforms"]
+    ED["GaiaGames.Scatter.Editor<br/>Editor only"]
+    TE["GaiaGames.Scatter.Tests<br/>Edit Mode tests"]
+    TP["GaiaGames.Scatter.Tests.PlayMode<br/>Play Mode tests"]
 
     URP --> RT
     DIAG --> RT
@@ -62,15 +62,15 @@ An arrow "A → B" means "B references A".
 
 | Assembly | Platforms | Notes |
 |---|---|---|
-| `Scatter.Runtime` | all | References the diagnostics runtime, RP Core, URP and, when installed, the Input System. Unsafe code allowed: BRG draw commands are native pointers |
-| `Scatter.Editor` | Editor | Never compiled into players. No script today |
-| `Scatter.Tests` | Editor | Unsafe code allowed (reads BRG draw commands). References URP (tests on a temporary URP asset) |
-| `Scatter.Tests.PlayMode` | all | Runs in the Editor and in players |
+| `GaiaGames.Scatter.Runtime` | all | References the diagnostics runtime, RP Core, URP and, when installed, the Input System. Unsafe code allowed: BRG draw commands are native pointers |
+| `GaiaGames.Scatter.Editor` | Editor | Never compiled into players. No script today |
+| `GaiaGames.Scatter.Tests` | Editor | Unsafe code allowed (reads BRG draw commands). References URP (tests on a temporary URP asset) |
+| `GaiaGames.Scatter.Tests.PlayMode` | all | Runs in the Editor and in players |
 
 - **Internals.** Only what a user needs is `public` (components, settings assets, the Manual's API); the rest is `internal`. Both test assemblies see the internals (`Runtime/AssemblyInfo.cs`). The spike code is `public`: the prototype's `Prototype.Editor` assembly builds the spike scene with it.
-- **`SCATTER_INPUT_SYSTEM`** is defined by `Scatter.Runtime` when `com.unity.inputsystem` is installed (`versionDefines`). The spike then reads its keys with the Input System.
+- **`SCATTER_INPUT_SYSTEM`** is defined by `GaiaGames.Scatter.Runtime` when `com.unity.inputsystem` is installed (`versionDefines`). The spike then reads its keys with the Input System.
 - **Test assemblies** compile only when the Test Framework enables tests (`defineConstraints: UNITY_INCLUDE_TESTS`), and nothing else can reference them (`autoReferenced: false`).
-- **Namespaces** follow the folders: `Scatter`, `Scatter.Diagnostics`, `Scatter.Rendering`, `Scatter.Rendering.Spike`, `Scatter.Editor`. Never `Debug`: it would hide `UnityEngine.Debug`. The diagnostics package is `GaiaGames.Diagnostics`: a file using both writes `using GaiaGames.Diagnostics;` next to `using Scatter.Diagnostics;`.
+- **Namespaces** follow the folders, under the company prefix of every Gaia Games package (CodingRules 1): `GaiaGames.Scatter`, `GaiaGames.Scatter.Diagnostics`, `GaiaGames.Scatter.Rendering`, `GaiaGames.Scatter.Rendering.Spike`, `GaiaGames.Scatter.Editor`. Never `Debug`: it would hide `UnityEngine.Debug`. A file using the debug HUD writes `using GaiaGames.Diagnostics;` next to `using GaiaGames.Scatter.Diagnostics;`.
 
 ## Main classes
 
@@ -93,8 +93,8 @@ An arrow "A → B" means "B references A".
 
 | Assembly | Tests |
 |---|---|
-| `Scatter.Tests` (Edit Mode) | `ScatterHudSectionTests` (Scatter group: values over the tier budgets in red, `-` for NaN, nothing red without a tier, driver status lines after the timings; its CSV columns after the others, cells written, no allocation), `ScatterQualityTests` (quality level clamped to the tier list, no tiers gives null), `BladeMeshFactoryTests` (vertex and index counts per LOD, same winding for every triangle, multi-blade index offsets, multi-blade indices decoded with the shift and mask of the shader, stride constants mirrored in `SpikeCommon.hlsl`), `SpikeCullerTests` (GPU: thread group size and descriptor size match HLSL, region capacities, argument offsets are whole commands for both command sizes, cull vs a C# reference per region, cull with density falloff vs the C# reference (shuffled grid, ranks near the density not compared), counter reset, overflow counted and never past the region, K padding, placement deterministic and even for any prefix, no allocation), `SpikeBrgRendererTests` (commands per view: camera, shadow splits, other views; split masks of blade draws for each caster preset, rocks in every cascade; region offset modes; index buffer of K-blade draws; no allocation, also with a preset), `ScatterSpikeSystemTests` (all regions filled, settings changes, density falloff keeps fewer blades and no fewer rocks, widening globals, `Tick` does not allocate, with and without the stats readback, with both backends, with Phase 1b settings), `SpikeBenchmarkTests` (case plans per view: S3, resolution, levers; the runner applies the Object layer setting to every case; median and 99th percentile, NaN skipped, no allocation, CSV with the Phase 1b columns and dot decimals under a comma-decimal culture), `SpikeDensityCurveTests` (curve values, never increasing, width factor and its cap, HLSL vectors), `SpikeShadowCasterMaskTests` (mask per preset, LOD and split count), `SpikeUrpSettingsTests` (apply, project value, restore, no URP, no allocation; on a temporary URP asset) |
-| `Scatter.Tests.PlayMode` (Play Mode) | `SpikeRenderTests` (renders the spike to a render texture for each backend and blade draw type: every region drawn, checked by the debug view colours, lit blades drawn, no error shader; the window offset draws nothing on raw-buffer APIs; both backends shade the same, term by term (full shading, main light, ambient, shadow, diffuse; rendered BRG, Indirect, BRG again to prove the test is repeatable, with a difference image). In players the cases containing the shadow term (full shading, main light, shadow) are ignored: known difference (Phase 1 notes). The image of each case is saved under `temporaryCachePath/SpikeRenderTests`), `SpikeBenchmarkRunnerTests` (a short benchmark on a real system: every case measured, URP pass and cull timings, visible blades, no overflow; Phase 1b cases: render scale and shadow map applied then restored, falloff keeps fewer blades, LOD counts add up; the camera renders into a render texture because batch mode has no window) |
+| `GaiaGames.Scatter.Tests` (Edit Mode) | `ScatterHudSectionTests` (Scatter group: values over the tier budgets in red, `-` for NaN, nothing red without a tier, driver status lines after the timings; its CSV columns after the others, cells written, no allocation), `ScatterQualityTests` (quality level clamped to the tier list, no tiers gives null), `BladeMeshFactoryTests` (vertex and index counts per LOD, same winding for every triangle, multi-blade index offsets, multi-blade indices decoded with the shift and mask of the shader, stride constants mirrored in `SpikeCommon.hlsl`), `SpikeCullerTests` (GPU: thread group size and descriptor size match HLSL, region capacities, argument offsets are whole commands for both command sizes, cull vs a C# reference per region, cull with density falloff vs the C# reference (shuffled grid, ranks near the density not compared), counter reset, overflow counted and never past the region, K padding, placement deterministic and even for any prefix, no allocation), `SpikeBrgRendererTests` (commands per view: camera, shadow splits, other views; split masks of blade draws for each caster preset, rocks in every cascade; region offset modes; index buffer of K-blade draws; no allocation, also with a preset), `ScatterSpikeSystemTests` (all regions filled, settings changes, density falloff keeps fewer blades and no fewer rocks, widening globals, `Tick` does not allocate, with and without the stats readback, with both backends, with Phase 1b settings), `SpikeBenchmarkTests` (case plans per view: S3, resolution, levers; the runner applies the Object layer setting to every case; median and 99th percentile, NaN skipped, no allocation, CSV with the Phase 1b columns and dot decimals under a comma-decimal culture), `SpikeDensityCurveTests` (curve values, never increasing, width factor and its cap, HLSL vectors), `SpikeShadowCasterMaskTests` (mask per preset, LOD and split count), `SpikeUrpSettingsTests` (apply, project value, restore, no URP, no allocation; on a temporary URP asset) |
+| `GaiaGames.Scatter.Tests.PlayMode` (Play Mode) | `SpikeRenderTests` (renders the spike to a render texture for each backend and blade draw type: every region drawn, checked by the debug view colours, lit blades drawn, no error shader; the window offset draws nothing on raw-buffer APIs; both backends shade the same, term by term (full shading, main light, ambient, shadow, diffuse; rendered BRG, Indirect, BRG again to prove the test is repeatable, with a difference image). In players the cases containing the shadow term (full shading, main light, shadow) are ignored: known difference (Phase 1 notes). The image of each case is saved under `temporaryCachePath/SpikeRenderTests`), `SpikeBenchmarkRunnerTests` (a short benchmark on a real system: every case measured, URP pass and cull timings, visible blades, no overflow; Phase 1b cases: render scale and shadow map applied then restored, falloff keeps fewer blades, LOD counts add up; the camera renders into a render texture because batch mode has no window) |
 
 - Allocation tests need `using UnityEngine.TestTools.Constraints;` and the alias `using Is = UnityEngine.TestTools.Constraints.Is;` (Test Framework 1.8).
 - GPU tests need a graphics device: never run the tests with `-nographics`.

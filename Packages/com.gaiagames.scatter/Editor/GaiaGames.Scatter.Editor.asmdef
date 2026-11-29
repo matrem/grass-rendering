@@ -1,8 +1,8 @@
 {
-  "name": "Scatter.Editor",
-  "rootNamespace": "Scatter.Editor",
+  "name": "GaiaGames.Scatter.Editor",
+  "rootNamespace": "GaiaGames.Scatter.Editor",
   "references": [
-    "Scatter.Runtime"
+    "GaiaGames.Scatter.Runtime"
   ],
   "includePlatforms": [
     "Editor"

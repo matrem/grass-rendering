@@ -1,4 +1,4 @@
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// Phase 1b presets of the blade shadow casters (design 6.2), cycled with F12. Cascades are the splits of the main

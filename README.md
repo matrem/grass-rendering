@@ -66,8 +66,8 @@ Close the Unity Editor first: batch mode cannot open a project that is already o
 
 | Run | `-testPlatform` | What runs | When |
 |---|---|---|---|
-| Edit Mode | `EditMode` | `Scatter.Tests` and `GaiaGames.Diagnostics.Tests`, in the Editor, without Play mode | On every change (fast) |
-| Play Mode in the Editor | `PlayMode` | `Scatter.Tests.PlayMode` and `GaiaGames.Diagnostics.Tests.PlayMode`, in the Editor, in Play mode | When code depends on frames (MonoBehaviours, GPU work) |
+| Edit Mode | `EditMode` | `GaiaGames.Scatter.Tests` and `GaiaGames.Diagnostics.Tests`, in the Editor, without Play mode | On every change (fast) |
+| Play Mode in the Editor | `PlayMode` | `GaiaGames.Scatter.Tests.PlayMode` and `GaiaGames.Diagnostics.Tests.PlayMode`, in the Editor, in Play mode | When code depends on frames (MonoBehaviours, GPU work) |
 | Play Mode in a player | `StandaloneWindows64` | The same Play Mode tests, in a temporary Windows player that Unity builds, runs and closes | Before closing a phase, and for rendering work: shader variant stripping, frame timing and other player-only behaviour |
 
 ```powershell

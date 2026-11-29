@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// The cases of the spike benchmark. <see cref="Create"/> (Phase 1 S3), for each camera view: the baseline without

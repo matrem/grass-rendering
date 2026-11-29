@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 #endif
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// Spike benchmark (Phase 1 S3, Phase 1b) in the spike scene: runs the cases of a <see cref="SpikeBenchmarkMode"/>

@@ -3,8 +3,8 @@
   "rootNamespace": "Prototype.Editor",
   "references": [
     "Prototype",
-    "Scatter.Runtime",
-    "Scatter.Editor",
+    "GaiaGames.Scatter.Runtime",
+    "GaiaGames.Scatter.Editor",
     "GaiaGames.Diagnostics.Runtime",
     "Unity.RenderPipelines.Core.Runtime",
     "Unity.RenderPipelines.Universal.Runtime"

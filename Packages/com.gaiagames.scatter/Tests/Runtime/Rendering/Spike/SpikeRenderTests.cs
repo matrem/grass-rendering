@@ -1,10 +1,10 @@
 using System.Collections;
 using NUnit.Framework;
-using Scatter.Rendering.Spike;
+using GaiaGames.Scatter.Rendering.Spike;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace Scatter.Tests.PlayMode.Rendering.Spike
+namespace GaiaGames.Scatter.Tests.PlayMode.Rendering.Spike
 {
     /// <summary>
     /// Renders the spike with each backend and blade draw type to a render texture and checks the pixels: every region

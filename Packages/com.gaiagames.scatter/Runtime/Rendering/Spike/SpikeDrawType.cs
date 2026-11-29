@@ -1,4 +1,4 @@
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// Draw command types compared by the Phase 1 spike (Implementation Phase 1). Values mirrored by

@@ -1,8 +1,8 @@
 using GaiaGames.Diagnostics;
-using Scatter.Diagnostics;
+using GaiaGames.Scatter.Diagnostics;
 using UnityEngine;
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// Runs the Phase 1 benchmark (S3) on a <see cref="ScatterSpikeSystem"/>: for each case, applies its settings and

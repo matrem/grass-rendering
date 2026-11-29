@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Scatter.Rendering
+namespace GaiaGames.Scatter.Rendering
 {
     /// <summary>
     /// Builds the blade mesh LODs by code (design 6.2, 7): a tapered strip of <c>segmentCount</c> segments,

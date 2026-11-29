@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>One configuration measured by the spike benchmark (Phase 1 S3, Phase 1b).</summary>
     public struct SpikeBenchmarkCase

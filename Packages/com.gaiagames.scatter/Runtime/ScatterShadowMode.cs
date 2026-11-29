@@ -1,4 +1,4 @@
-namespace Scatter
+namespace GaiaGames.Scatter
 {
     /// <summary>
     /// Which blades of a layer cast shadows (design 7).

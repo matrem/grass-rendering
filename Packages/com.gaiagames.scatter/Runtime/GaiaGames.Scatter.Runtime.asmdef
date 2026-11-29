@@ -1,6 +1,6 @@
 {
-  "name": "Scatter.Runtime",
-  "rootNamespace": "Scatter",
+  "name": "GaiaGames.Scatter.Runtime",
+  "rootNamespace": "GaiaGames.Scatter",
   "references": [
     "GaiaGames.Diagnostics.Runtime",
     "Unity.RenderPipelines.Core.Runtime",

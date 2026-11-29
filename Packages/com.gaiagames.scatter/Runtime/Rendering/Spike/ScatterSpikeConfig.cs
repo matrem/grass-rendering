@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// Startup settings of <see cref="ScatterSpikeSystem"/> (Implementation Phase 1). Buffers are sized from

@@ -1,4 +1,4 @@
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// Cull settings of one spike layer: which regions receive its LOD0 and LOD1 instances, and its distances.

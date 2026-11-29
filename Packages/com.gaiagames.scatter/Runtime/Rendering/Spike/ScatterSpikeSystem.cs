@@ -4,7 +4,7 @@ using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// The Phase 1 spike (Implementation Phase 1, S1 and S2): 1M+ blades and an Object layer, culled every frame into

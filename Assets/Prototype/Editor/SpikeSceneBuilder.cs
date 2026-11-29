@@ -1,6 +1,6 @@
 using GaiaGames.Diagnostics;
-using Scatter;
-using Scatter.Rendering.Spike;
+using GaiaGames.Scatter;
+using GaiaGames.Scatter.Rendering.Spike;
 using UnityEditor;
 using UnityEditor.Rendering;
 using UnityEditor.SceneManagement;

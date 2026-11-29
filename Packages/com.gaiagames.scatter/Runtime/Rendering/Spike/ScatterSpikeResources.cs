@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// Shaders of the Phase 1 spike. The asset lives in a Resources folder of the package so that Play Mode

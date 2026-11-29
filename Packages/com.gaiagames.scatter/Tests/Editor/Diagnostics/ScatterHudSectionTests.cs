@@ -1,11 +1,11 @@
 using GaiaGames.Diagnostics;
 using NUnit.Framework;
-using Scatter.Diagnostics;
+using GaiaGames.Scatter.Diagnostics;
 using UnityEngine;
 using UnityEngine.TestTools.Constraints;
 using Is = UnityEngine.TestTools.Constraints.Is;
 
-namespace Scatter.Tests.Diagnostics
+namespace GaiaGames.Scatter.Tests.Diagnostics
 {
     public sealed class ScatterHudSectionTests
     {
