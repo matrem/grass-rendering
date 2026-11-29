@@ -2,7 +2,7 @@ namespace GaiaGames.Diagnostics
 {
     /// <summary>
     /// GPU times of URP's passes in one frame, in milliseconds, filled by <see cref="UrpPassTimings.Fill"/>. Whole
-    /// passes: everything drawn in the pass, not one system's share. NaN means not measured: depth, colour and motion
+    /// passes: everything the pass draws (terrain, props and scatter together), not the cost of one system. NaN means not measured: depth, colour and motion
     /// vectors are measured in the Editor only, and release players measure none. A few frames late.
     /// </summary>
     public struct UrpPassTimes

@@ -54,7 +54,7 @@ How to read the values:
 - **CPU is not main + render.** The main thread prepares the next frame while the render thread submits the current one: they run at the same time.
 - **The values are not per frame.** Times are averaged over the history, the text changes at the [refresh rate](#add-it-to-a-scene), and the CPU and GPU times arrive a few frames late. Use the Unity Profiler to look at one frame.
 - **In the Editor, the frame includes the Editor's own work** (Scene view, Inspector). Real numbers come from a development player.
-- **The URP times are whole passes**: everything drawn in the pass, not one system's share.
+- **The URP pass times include everything the pass draws.** For example, the colour pass time covers the terrain, the props and the scatter together, not the scatter alone. To see one system's cost, compare the pass time with that system turned off, or read the system's own section (the scatter shows its cull and generation times).
 - **The HUD costs a little.** Hide it (F1) when you measure by eye.
 
 ## Record a CSV
