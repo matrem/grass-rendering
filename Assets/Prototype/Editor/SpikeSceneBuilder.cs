@@ -96,7 +96,7 @@ namespace Prototype.Editor
             serialized.FindProperty("_cullCamera").objectReferenceValue = Camera.main;
             var hud = Object.FindAnyObjectByType<DebugHud>();
             serialized.FindProperty("_hud").objectReferenceValue = hud;
-            SerializedProperty qualities = serialized.FindProperty("_qualityPerLevel");
+            SerializedProperty qualities = serialized.FindProperty("_tiersPerQualityLevel");
             qualities.arraySize = s_QualityPaths.Length;
             for (int i = 0; i < s_QualityPaths.Length; i++)
             {

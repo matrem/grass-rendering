@@ -15,7 +15,7 @@ Contents: [Add it to a scene](#add-it-to-a-scene) · [Targets](#targets) · [Wha
 | Setting | Default | Meaning |
 |---|---|---|
 | Title | DEBUG HUD | First word of the header line |
-| Targets Per Level | empty | Targets asset of each Unity quality level ([Targets](#targets)). Empty: nothing is red except GC allocations |
+| Targets Per Quality Level | empty | Targets asset of each Unity quality level ([Targets](#targets)). Empty: nothing is red except GC allocations |
 | Urp Pass Timings | on | Show and record the "URP passes" group |
 | History Frames | 300 | Frames kept for the average, 99th percentile and worst frame |
 | Refresh Rate Hz | 4 | How often the text is rebuilt (the **refresh rate**), in times per second |
@@ -29,7 +29,7 @@ A **Diagnostics Targets** asset holds the limits of one class of hardware. A val
 
 1. **Assets > Create > Diagnostics > Diagnostics Targets**, one asset per class of hardware (for example `DiagnosticsTargets_RTX3060Ti`).
 2. Set the values below. A limit of 0 means "no limit".
-3. In the **Debug Hud** component, fill **Targets Per Level** with one asset per Unity quality level, in the order of **Project Settings > Quality**. Levels past the end of the list use the last asset.
+3. In the **Debug Hud** component, fill **Targets Per Quality Level** with one asset per Unity quality level, in the order of **Project Settings > Quality**. Levels past the end of the list use the last asset.
 
 | Setting | Unit | Compared with |
 |---|---|---|

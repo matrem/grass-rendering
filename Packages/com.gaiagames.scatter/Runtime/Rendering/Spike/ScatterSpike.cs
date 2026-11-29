@@ -34,8 +34,8 @@ namespace GaiaGames.Scatter.Rendering.Spike
         [SerializeField, Tooltip("Debug HUD (diagnostics package) showing the timings and the spike state (optional).")]
         private DebugHud _hud;
 
-        [SerializeField, Tooltip("Scatter quality per Unity quality level (index = level): its budgets are shown in red in the HUD's Scatter group.")]
-        private ScatterQuality[] _qualityPerLevel = global::System.Array.Empty<ScatterQuality>();
+        [SerializeField, Tooltip("Scatter quality tier per Unity quality level (index = level): its budgets are shown in red in the HUD's Scatter group.")]
+        private ScatterQuality[] _tiersPerQualityLevel = global::System.Array.Empty<ScatterQuality>();
 
         [Header("Content")]
         [SerializeField, Tooltip("Blade counts cycled with F5 (blades). The largest sizes the GPU buffers.")]
@@ -258,7 +258,7 @@ namespace GaiaGames.Scatter.Rendering.Spike
             if (_hud != null)
             {
                 _hudSection.Timings = _timings;
-                _hudSection.Quality = ScatterQuality.ForQualityLevel(_qualityPerLevel, QualitySettings.GetQualityLevel());
+                _hudSection.Quality = ScatterQuality.ForQualityLevel(_tiersPerQualityLevel, QualitySettings.GetQualityLevel());
                 if (readStats && hudVisible)
                 {
                     UpdateStatus();

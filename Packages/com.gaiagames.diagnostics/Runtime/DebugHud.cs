@@ -31,7 +31,7 @@ namespace GaiaGames.Diagnostics
         private string _title = "DEBUG HUD";
 
         [SerializeField, Tooltip("Targets per Unity quality level (index = level), shown in red when exceeded. Levels past the end use the last asset. Empty: nothing is red except GC allocations.")]
-        private DiagnosticsTargets[] _targetsPerLevel = Array.Empty<DiagnosticsTargets>();
+        private DiagnosticsTargets[] _targetsPerQualityLevel = Array.Empty<DiagnosticsTargets>();
 
         [SerializeField, Tooltip("Show and record the GPU time of URP's passes (camera, shadows, SSAO; depth, colour and motion vectors in the Editor).")]
         private bool _urpPassTimings = true;
@@ -296,7 +296,7 @@ namespace GaiaGames.Diagnostics
 
             int level = QualitySettings.GetQualityLevel();
             string levelName = level >= 0 && level < _qualityNames.Length ? _qualityNames[level] : "?";
-            DiagnosticsTargets targets = DiagnosticsTargets.ForQualityLevel(_targetsPerLevel, level);
+            DiagnosticsTargets targets = DiagnosticsTargets.ForQualityLevel(_targetsPerQualityLevel, level);
             _label.text = _text.Build(_header, levelName, targets, _sections, _recording ? _csvLogger : null);
         }
 

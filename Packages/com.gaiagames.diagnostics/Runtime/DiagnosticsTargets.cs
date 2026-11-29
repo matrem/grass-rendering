@@ -47,15 +47,15 @@ namespace GaiaGames.Diagnostics
         /// Picks the targets of a Unity quality level; levels past the end of the list use the last asset.
         /// Null when the list is empty: nothing is shown in red.
         /// </summary>
-        public static DiagnosticsTargets ForQualityLevel(DiagnosticsTargets[] targetsPerLevel, int qualityLevel)
+        public static DiagnosticsTargets ForQualityLevel(DiagnosticsTargets[] targetsPerQualityLevel, int qualityLevel)
         {
-            if (targetsPerLevel == null || targetsPerLevel.Length == 0)
+            if (targetsPerQualityLevel == null || targetsPerQualityLevel.Length == 0)
             {
                 return null;
             }
 
-            int index = Mathf.Clamp(qualityLevel, 0, targetsPerLevel.Length - 1);
-            return targetsPerLevel[index];
+            int index = Mathf.Clamp(qualityLevel, 0, targetsPerQualityLevel.Length - 1);
+            return targetsPerQualityLevel[index];
         }
     }
 }

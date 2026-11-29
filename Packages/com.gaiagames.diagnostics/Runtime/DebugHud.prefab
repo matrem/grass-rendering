@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GaiaGames.Diagnostics.Runtime::GaiaGames.Diagnostics.DebugHud
   _title: DEBUG HUD
-  _targetsPerLevel: []
+  _targetsPerQualityLevel: []
   _urpPassTimings: 1
   _historyFrames: 300
   _refreshRateHz: 4
