@@ -232,7 +232,7 @@ namespace GaiaGames.Diagnostics
         /// 2. sample the whole-frame values (FrameStatsSampler);
         /// 3. let every section sample what it measures itself (URP passes);
         /// 4. while recording, add one CSV row: every section of the recording sets its cells;
-        /// 5. while visible, at the refresh rate (4 Hz), rebuild the text. The only step that allocates.
+        /// 5. while visible, at the refresh rate (`_refreshRateHz`), rebuild the text. The only step that allocates.
         /// Sections whose owner sets their values in its own Update or LateUpdate give this frame's or the previous
         /// frame's values, depending on the script order: fine for values that are already a few frames late.
         /// </summary>

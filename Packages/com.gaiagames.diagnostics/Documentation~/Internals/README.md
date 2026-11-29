@@ -52,13 +52,13 @@ flowchart TB
     SS --> R{"Recording?"}
     R -- "yes" --> C["Step 4: one CsvLogger row<br/>WriteCsv of every section of the recording"]
     R -- "no" --> V
-    C --> V{"Visible and refresh due?<br/>4 Hz"}
+    C --> V{"Visible and refresh due?<br/>Refresh Rate Hz"}
     V -- "yes" --> T["Step 5: HudText.Build<br/>header, then AppendText of every section"]
     T --> L["Label in the Panel Renderer"]
     O["Owner of a section<br/>(for example the scatter driver)"] -. "sets its values" .-> SS
 ```
 
-Steps 1 to 4 never allocate (checked by a test that wraps `Tick` while recording with a section). Step 5 allocates the HUD string, so it runs only at 4 Hz and only while the HUD is visible. The CSV text is produced only when the file is written, at the end of a recording.
+Steps 1 to 4 never allocate (checked by a test that wraps `Tick` while recording with a section). Step 5 allocates the HUD string, so it runs only at the refresh rate and only while the HUD is visible. The CSV text is produced only when the file is written, at the end of a recording.
 
 **Order with the owners.** A section's owner sets its values from its own `Update` or `LateUpdate`, which can run before or after the HUD's `Update`. A CSV row therefore holds the values of this frame or of the previous one. That does not matter: the GPU times are already a few frames late.
 

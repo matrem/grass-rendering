@@ -20,7 +20,7 @@ flowchart TB
     E["Driver OnEnable"] --> N["new ScatterHudSection<br/>DebugHud.Register"]
     L["Driver LateUpdate, every frame"] --> T["section.Timings = CPU main, cull GPU<br/>section.Quality = tier of the current quality level"]
     L --> S["At the stats rate, HUD visible:<br/>section.StatusText = driver state"]
-    H["DebugHud.Update (diagnostics)"] -. "reads the section:<br/>WriteCsv while recording,<br/>AppendText at 4 Hz while visible" .-> T
+    H["DebugHud.Update (diagnostics)"] -. "reads the section:<br/>WriteCsv while recording,<br/>AppendText at the HUD refresh rate while visible" .-> T
     D["Driver OnDisable"] --> X["DebugHud.Unregister"]
 ```
 

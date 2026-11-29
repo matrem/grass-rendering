@@ -18,7 +18,7 @@ Contents: [Add it to a scene](#add-it-to-a-scene) · [Targets](#targets) · [Wha
 | Targets Per Level | empty | Targets asset of each Unity quality level ([Targets](#targets)). Empty: nothing is red except GC allocations |
 | Urp Pass Timings | on | Show and record the "URP passes" group |
 | History Frames | 300 | Frames kept for the average, 99th percentile and worst frame |
-| Refresh Rate Hz | 4 | How often the text is rebuilt |
+| Refresh Rate Hz | 4 | How often the text is rebuilt (the **refresh rate**), in times per second |
 | Visible On Start | on | HUD shown when the scene starts |
 | Csv Capacity Frames | 36000 | Rows kept while recording (10 minutes at 60 FPS); later rows are dropped and counted |
 | Toggle Key / Record Key | F1 / F2 | Show or hide; start or stop recording |
@@ -52,7 +52,7 @@ The class is not sealed: to give your own sections their targets, derive an asse
 
 How to read the values:
 - **CPU is not main + render.** The main thread prepares the next frame while the render thread submits the current one: they run at the same time.
-- **The values are not per frame.** Times are averaged over the history, the text changes 4 times per second, and the CPU and GPU times arrive a few frames late. Use the Unity Profiler to look at one frame.
+- **The values are not per frame.** Times are averaged over the history, the text changes at the [refresh rate](#add-it-to-a-scene), and the CPU and GPU times arrive a few frames late. Use the Unity Profiler to look at one frame.
 - **In the Editor, the frame includes the Editor's own work** (Scene view, Inspector). Real numbers come from a development player.
 - **The URP times are whole passes**: everything drawn in the pass, not one system's share.
 - **The HUD costs a little.** Hide it (F1) when you measure by eye.
@@ -87,7 +87,7 @@ public sealed class EnemyHudSection : HudSection
     // Every frame while recording. Must not allocate.
     public override void WriteCsv(CsvRow row) => row.Set(_countColumn, ActiveCount);
 
-    // 4 times per second while the HUD is visible.
+    // At the HUD refresh rate, while the HUD is visible.
     public override void AppendText(HudTextWriter text)
     {
         text.BeginGroup("Enemies").BeginRow().AppendCount("active ", ActiveCount, 200);

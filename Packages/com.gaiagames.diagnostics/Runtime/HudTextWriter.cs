@@ -6,8 +6,8 @@ namespace GaiaGames.Diagnostics
     /// <summary>
     /// Formats the HUD text, so that every <see cref="HudSection"/> looks the same: groups, indented rows, times in
     /// milliseconds with two decimals, "-" for a value not measured (NaN), and values over their limit in red
-    /// (UI Toolkit rich text). Owned by the HUD's text builder and reused; it rebuilds the text at the HUD refresh rate
-    /// (4 Hz by default), only while the HUD is visible. Appending numbers allocates a little: never call it every frame.
+    /// (UI Toolkit rich text). Owned by the HUD's text builder and reused; it rebuilds the text at the HUD refresh rate,
+    /// only while the HUD is visible. Appending numbers allocates a little: never call it every frame.
     /// A section writes, for example:
     /// <c>text.BeginGroup("Scatter").BeginRow().AppendMs("cull ", cullMs, limitMs).AppendCount("   overflow ", overflow, 0);</c>
     /// </summary>

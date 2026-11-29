@@ -224,8 +224,8 @@ namespace GaiaGames.Scatter.Rendering.Spike
         // Every frame, in LateUpdate: after the camera moved this frame (FlyCamera, benchmark views), before Unity renders.
         // Steps:
         // 1. keys: settings changes go to the system at once (F3 to F12);
-        // 2. decide whether to ask for the debug counters this frame: 4 times per second, while the HUD is visible or a
-        //    benchmark forces it;
+        // 2. decide whether to ask for the debug counters this frame: 4 times per second (StatsRefreshSeconds, not the HUD
+        //    refresh rate), while the HUD is visible or a benchmark forces it;
         // 3. ScatterSpikeSystem.Tick: records and executes the cull for the cull camera; the draws follow when Unity
         //    renders the frame;
         // 4. timings: CPU time of Tick and GPU time of the cull for the HUD section, URP's pass times for the benchmark

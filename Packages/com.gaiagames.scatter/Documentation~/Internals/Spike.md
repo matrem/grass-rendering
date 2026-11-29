@@ -57,7 +57,7 @@ sequenceDiagram
     Note over Y,C: commands go into the command buffer, nothing runs yet
     Y->>G: Graphics.ExecuteCommandBuffer
     Note over C,G: Reset counters, Cull blades, Cull rocks, Finalize args:<br/>visible list and draw arguments of this frame
-    Y-->>G: AsyncGPUReadback of the counters (4 times per second)
+    Y-->>G: AsyncGPUReadback of the counters (4 times per second: StatsRefreshSeconds, independent of the HUD refresh rate)
     S->>S: timings and status for its HUD section
     U->>B: OnPerformCulling (camera view)
     B-->>U: draw commands: region, draw arguments, split mask
@@ -71,7 +71,7 @@ Step by step (the numbers are those of the code comments).
 
 **`ScatterSpike.LateUpdate`**
 1. Keys: settings changes go to the system at once (see [Controls](#controls)).
-2. Debug counters this frame? Yes 4 times per second, while the HUD is visible or a benchmark forces it.
+2. Debug counters this frame? Yes 4 times per second (`StatsRefreshSeconds`, independent of the HUD refresh rate), while the HUD is visible or a benchmark forces it.
 3. `ScatterSpikeSystem.Tick` (below).
 4. Timings: CPU time of `Tick` and GPU time of the cull (`Scatter Cull` marker) for the HUD section; GPU time of URP's passes (`UrpPassTimings` of the diagnostics package) for the benchmark. GPU times are a few frames late.
 5. HUD section (`ScatterHudSection`, [Diagnostics.md](Diagnostics.md)): the timings and the tier of the current quality level every frame; the status text only when the counters were asked for and the HUD is visible (it allocates a string).

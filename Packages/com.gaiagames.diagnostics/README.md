@@ -36,7 +36,7 @@ Other systems add their own values: a **HUD section** is a small class that adds
 
 ## What the package guarantees
 
-- No managed allocation per frame while sampling and recording. Building the text allocates a little, 4 times per second, only while the HUD is visible.
+- No managed allocation per frame while sampling and recording. Building the text allocates a little, at the HUD refresh rate, only while the HUD is visible.
 - No GPU readback: the GPU times come from Unity's profiler, a few frames late.
 
 ---
