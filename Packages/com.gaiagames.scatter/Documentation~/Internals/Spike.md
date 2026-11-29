@@ -56,7 +56,7 @@ sequenceDiagram
     Y->>C: RecordReset, RecordCull (blades), RecordCull (rocks), RecordFinalize
     Note over Y,C: commands go into the command buffer, nothing runs yet
     Y->>G: Graphics.ExecuteCommandBuffer
-    Note over G: Reset counters, Cull blades, Cull rocks, Finalize args:<br/>visible list and draw arguments of this frame
+    Note over C,G: Reset counters, Cull blades, Cull rocks, Finalize args:<br/>visible list and draw arguments of this frame
     Y-->>G: AsyncGPUReadback of the counters (4 times per second)
     S->>S: timings and status for the HUD
     U->>B: OnPerformCulling (camera view)
@@ -64,7 +64,7 @@ sequenceDiagram
     U->>B: OnPerformCulling (main light: one split per shadow cascade)
     B-->>U: draw commands of the shadow casters
     U->>G: URP passes: shadows, depth normals, opaque, motion vectors
-    Note over G: each draw reads its instance count from the draw arguments,<br/>then the vertex shader reads the visible list, then the instance
+    Note over C,G: each draw reads its instance count from the draw arguments,<br/>then the vertex shader reads the visible list, then the instance
 ```
 
 Step by step (the numbers are those of the code comments).
