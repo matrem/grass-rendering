@@ -70,8 +70,9 @@ namespace GaiaGames.Diagnostics
         }
 
         /// <summary>
-        /// Every frame while active, before the CSV row: read the values this section measures itself (most sections
-        /// get theirs from their owner and leave this empty). Must not allocate.
+        /// Every frame while active, before the CSV row. For a section that measures its values itself: the HUD is
+        /// then the only code that updates it (the URP passes section reads its timings here). A section whose owner
+        /// sets the values from its own Update leaves this empty. Must not allocate.
         /// </summary>
         public virtual void Sample()
         {

@@ -106,11 +106,44 @@ public sealed class EnemyManager : MonoBehaviour
 }
 ```
 
+A section gets its values in one of two ways:
+- **Set by its owner** (the example above). The system that has the values, here `EnemyManager`, writes them into the section from its own `LateUpdate`. The section only shows and records them, and its `Sample()` stays empty.
+- **Measured by the section itself.** After it is registered, nothing in the game touches the section again: the **HUD alone updates it**, by calling its `Sample()` every frame while it is active. Use this when no system holds the value, for example a profiler recorder or a value kept over several frames. One script still creates and registers the section once, but it never updates it afterwards. The HUD's own URP passes group works this way.
+
+```csharp
+// Measured by the section itself: the worst frame time since the last text refresh.
+// Only the HUD updates it (Sample every frame, AppendText at the refresh rate); no game code sets its values.
+public sealed class WorstFrameSection : HudSection
+{
+    private float _worstMs;
+
+    // Every frame while the HUD measures (shown or recording). Must not allocate.
+    public override void Sample() => _worstMs = Mathf.Max(_worstMs, Time.unscaledDeltaTime * 1000f);
+
+    // At the HUD refresh rate, while the HUD is visible: show the worst frame, then start again.
+    public override void AppendText(HudTextWriter text)
+    {
+        text.BeginGroup("Worst frame").BeginRow().AppendMs("since last refresh ", _worstMs, 0f);
+        _worstMs = 0f;
+    }
+}
+
+// Registered once at startup, never updated by this script afterwards.
+public sealed class WorstFrameSetup : MonoBehaviour
+{
+    [SerializeField] private DebugHud _hud;
+    private readonly WorstFrameSection _section = new WorstFrameSection();
+
+    private void OnEnable() => _hud.Register(_section);
+    private void OnDisable() => _hud.Unregister(_section);
+}
+```
+
 | Method | When the HUD calls it | Rule |
 |---|---|---|
 | `AddCsvColumns(CsvColumns)` | When a recording starts | Add the columns (unique names, camelCase with the unit: `cullGpuMs`), keep the indices |
 | `OnActivated()`, `OnDeactivated()` | When the HUD starts and stops measuring the section: shown or recording, then neither; also on `Register` and `Unregister` | Optional: start and stop what the section measures itself (GPU markers, readbacks). Between the two, `IsActive` is true: an owner that measures for the section checks it every frame and measures only while it is true. A hidden HUD then costs nothing |
-| `Sample()` | Every frame while active | Optional: read what the section measures itself. Must not allocate |
+| `Sample()` | Every frame while active | Optional, for a section measured by itself: the HUD is then the only code that updates it. Leave it empty when the owner sets the values. Must not allocate |
 | `WriteCsv(CsvRow)` | Every frame while recording | Set your cells with `row.Set(index, value)`; NaN writes an empty cell. Must not allocate. A GPU time read from Unity goes through `GpuTime.MeasuredOrNaN`: Unity reports 0 when it has no result |
 | `AppendText(HudTextWriter)` | At the refresh rate, while visible | Start with `BeginGroup(title)`, one `BeginRow()` per line |
 
