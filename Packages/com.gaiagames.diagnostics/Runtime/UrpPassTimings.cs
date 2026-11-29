@@ -140,8 +140,7 @@ namespace GaiaGames.Diagnostics
         {
             // Not ProfilingSampler.gpuSampleCount: it throws while the recorder has no sample (Core RP 17.6).
             // A pass that ran always takes some GPU time: 0 means not measured.
-            float milliseconds = sampler.gpuElapsedTime;
-            return milliseconds > 0f ? milliseconds : float.NaN;
+            return GpuTime.MeasuredOrNaN(sampler.gpuElapsedTime);
         }
     }
 }

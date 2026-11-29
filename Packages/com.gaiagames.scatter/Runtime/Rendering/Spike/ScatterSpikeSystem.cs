@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using GaiaGames.Diagnostics;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -161,8 +162,8 @@ namespace GaiaGames.Scatter.Rendering.Spike
 
         public SpikeCuller Culler => _culler;
 
-        /// <summary>GPU time of the cull compute (reset, culls, args), a few frames late; 0 until measured.</summary>
-        public float CullGpuMs => s_CullSampler.gpuElapsedTime;
+        /// <summary>GPU time of the cull compute (reset, culls, args), a few frames late; NaN while not measured.</summary>
+        public float CullGpuMs => GpuTime.MeasuredOrNaN(s_CullSampler.gpuElapsedTime);
 
         /// <summary>CPU time of the last <see cref="Tick"/> (cull recording, and draw submission for the Indirect backend), in milliseconds.</summary>
         public float TickCpuMs { get; private set; }

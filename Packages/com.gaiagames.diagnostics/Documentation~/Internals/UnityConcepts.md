@@ -13,7 +13,7 @@ Contents: [Profiling markers](#profiling-markers) · [Profiler recorders](#profi
 Names around CPU code or GPU commands, shown in the Profiler, the Frame Debugger and GPU tools, and readable as times.
 
 - **`ProfilingSampler`** (Core RP, `UnityEngine.Rendering`): a named marker that also works inside command buffers. URP wraps each of its passes in one. Its constructor allocates: create it once.
-- **Reading the times.** Set `sampler.enableRecording = true` once: Unity then creates the recorders of the marker (CPU and GPU) and starts them. `sampler.gpuElapsedTime` and `cpuElapsedTime` return the last measured times in milliseconds, **a few frames late** (the GPU result arrives later). 0 means not measured yet. Do not use `gpuSampleCount`: it throws while the recorder is empty (Core RP 17.6).
+- **Reading the times.** Set `sampler.enableRecording = true` once: Unity then creates the recorders of the marker (CPU and GPU) and starts them. `sampler.gpuElapsedTime` and `cpuElapsedTime` return the last measured times in milliseconds, **a few frames late** (the GPU result arrives later). 0 means not measured yet: read it through `GpuTime.MeasuredOrNaN`. Do not use `gpuSampleCount`: it throws while the recorder is empty (Core RP 17.6).
 - **Sharing a marker.** A `ProfilingSampler` created with the same name as one of URP's markers reads URP's times: that is how `UrpPassTimings` measures URP's passes. Each `ProfilingSampler` object starts and stops its own recorders, and Core RP 17.6 marks them as shared between samplers of the same marker without documenting what stopping one does to the others. So `UrpPassTimings` keeps one static set of samplers for all its instances.
 - **Where times exist.** Markers exist in the Editor and in development players, not in release players. In players, only some markers have a GPU time (the camera, the main light shadows, SSAO; not the Render Graph pass markers): `GpuMarkerProbe` lists them.
 
@@ -33,11 +33,12 @@ Used by: `FrameStatsSampler`, `GpuMarkerProbe`.
 
 `FrameTimingManager` gives the CPU and GPU time of whole frames.
 
-- Call `FrameTimingManager.CaptureFrameTimings()` once per frame, then `GetLatestTimings(1, array)`: it returns the newest finished frame, **a few frames old** (the GPU time is known only when the GPU has finished).
+- Call `FrameTimingManager.CaptureFrameTimings()` once per frame, then `GetLatestTimings(1, array)`: it returns the frame **four frames back** (no data for the current frame), because GPU timings are not available at the end of a frame on most platforms.
 - `cpuFrameTime` (whole CPU frame), `cpuMainThreadFrameTime`, `cpuRenderThreadFrameTime` (the two threads run in parallel), `gpuFrameTime`.
+- **A GPU time of 0 means no result.** The four-frame delay does not guarantee a GPU time for every frame: "the GPU might not have any available resources to return the results, or might fail to return them correctly. In that case the GPU timings are reported as zero" (Unity 6000.6 Manual, Frame Timing Manager). `FrameStatsSampler` turns that 0 into NaN with `GpuTime.MeasuredOrNaN`. Seen in the Editor at about 200 fps: about one frame in five.
 - Players need **Player Settings > Frame Timing Stats**. When not available, the package shows NaN ("-").
 
-Used by: `FrameStatsSampler`.
+Used by: `FrameStatsSampler`, `GpuTime`.
 
 ## Panel Renderer
 

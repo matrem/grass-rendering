@@ -37,7 +37,7 @@ An arrow "A → B" means "B references A".
 - **No dependency on any other GaiaGames package.** Other packages depend on this one, never the reverse: the scatter package adds its values through a section.
 - **`DIAGNOSTICS_INPUT_SYSTEM`** is defined when `com.unity.inputsystem` is installed (`versionDefines` of the runtime assembly). The HUD then reads its keys with the Input System, otherwise with the legacy Input Manager.
 - **Core RP only.** The code uses `ProfilingSampler` from Core RP; the package depends on URP because the marker names read by `UrpPassTimings` are URP's.
-- **Internals.** Only what a user needs is `public`: the HUD, the targets asset, the section API (`HudSection`, `HudTextWriter`, `CsvColumns`, `CsvRow`) and the measuring tools. The rest is `internal`; both test assemblies see it (`Runtime/AssemblyInfo.cs`).
+- **Internals.** Only what a user needs is `public`: the HUD, the targets asset, the section API (`HudSection`, `HudTextWriter`, `CsvColumns`, `CsvRow`) and the measuring tools (with `GpuTime`). The rest is `internal`; both test assemblies see it (`Runtime/AssemblyInfo.cs`).
 
 ## One frame
 
@@ -89,6 +89,7 @@ The HUD keeps three lists:
 | `FrameStatsSampler`, `FrameStats` | public | Reads `FrameTimingManager` (CPU and GPU times, a few frames late) and the profiler counter "GC Allocated In Frame" once per frame ([Frame timing](UnityConcepts.md#frame-timing), [Profiler recorders](UnityConcepts.md#profiler-recorders)). Values not available are NaN (-1 for GC). |
 | `FrameTimeHistory` | public | Ring buffer of frame times: average, worst, nearest-rank percentile (quickselect on a preallocated scratch array). |
 | `UrpPassTimings`, `UrpPassTimes` | public | GPU time of URP's passes through `ProfilingSampler`s of the same names as URP's markers ([Profiling markers](UnityConcepts.md#profiling-markers)). The samplers are static and shared by every instance, with a count of instances: recording starts with the first instance and stops when the last one is disposed. Reset at `SubsystemRegistration` (Enter Play Mode without domain reload). |
+| `GpuTime` | public | `MeasuredOrNaN`: a GPU time reported by Unity, or NaN when Unity reports 0 (no result for that frame). Used for the frame GPU time, the URP passes and the scatter cull time. |
 | `GpuMarkerProbe` | public | Attaches a GPU recorder to every Render marker, records some frames, reports the markers with GPU time, slowest first. Used to choose `UrpPassTimings`' marker names. |
 | `FrameSection`, `UrpPassSection` | internal | The built-in groups "Frame" and "URP passes". |
 | `HudText` | internal | Builds the whole text: header, quality level and frame target, every section, CSV recording state. |

@@ -62,7 +62,7 @@ How to read the values:
 **F2** starts recording, **F2** again stops and writes the file. Disabling the HUD also writes it. The Unity console logs the path.
 
 - Folder: `Application.persistentDataPath/DiagnosticsLogs`. On Windows: `%USERPROFILE%\AppData\LocalLow\<company>\<product>\DiagnosticsLogs`.
-- File: `frames_<yyyyMMdd_HHmmss>.csv`, one row per frame, dot decimals. An empty cell means "not measured".
+- File: `frames_<yyyyMMdd_HHmmss>.csv`, one row per frame, dot decimals. An empty cell means "not measured". `gpuFrameMs` is empty now and then, more often at high frame rates: Unity did not get the GPU timing of that frame.
 - Columns: `frame`, `frameTimeMs`, `cpuFrameMs`, `cpuMainThreadMs`, `cpuRenderThreadMs`, `gpuFrameMs`, `gcAllocatedInFrameBytes`; then the URP passes: `cameraGpuMs`, `shadowsGpuMs`, `ssaoGpuMs`, `depthGpuMs`, `colourGpuMs`, `motionVectorsGpuMs`; then the columns of each section.
 - The columns are fixed when a recording starts: a section registered during a recording appears in the next one.
 
@@ -109,7 +109,7 @@ public sealed class EnemyManager : MonoBehaviour
 |---|---|---|
 | `AddCsvColumns(CsvColumns)` | When a recording starts | Add the columns (unique names, camelCase with the unit: `cullGpuMs`), keep the indices |
 | `Sample()` | Every frame, visible or not | Optional: read what the section measures itself. Must not allocate |
-| `WriteCsv(CsvRow)` | Every frame while recording | Set your cells with `row.Set(index, value)`; NaN writes an empty cell. Must not allocate |
+| `WriteCsv(CsvRow)` | Every frame while recording | Set your cells with `row.Set(index, value)`; NaN writes an empty cell. Must not allocate. A GPU time read from Unity goes through `GpuTime.MeasuredOrNaN`: Unity reports 0 when it has no result |
 | `AppendText(HudTextWriter)` | At the refresh rate, while visible | Start with `BeginGroup(title)`, one `BeginRow()` per line |
 
 `HudTextWriter` keeps every group alike:

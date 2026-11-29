@@ -38,7 +38,8 @@ namespace GaiaGames.Diagnostics
         /// <summary>
         /// Call once per frame, from the frame driver. Steps:
         /// 1. frame time of the previous frame (unscaled delta time) into <see cref="Latest"/> and the history;
-        /// 2. CPU and GPU times from FrameTimingManager (a frame a few frames old), NaN when not available;
+        /// 2. CPU and GPU times from FrameTimingManager (the frame four frames back), NaN when not available; the GPU
+        ///    time alone is NaN for a frame whose GPU timing Unity did not get (it reports 0);
         /// 3. GC allocated in the previous frame, -1 when the counter is not available.
         /// </summary>
         public void Sample()
@@ -56,7 +57,8 @@ namespace GaiaGames.Diagnostics
                 _latest.CpuFrameMs = (float)timing.cpuFrameTime;
                 _latest.CpuMainThreadMs = (float)timing.cpuMainThreadFrameTime;
                 _latest.CpuRenderThreadMs = (float)timing.cpuRenderThreadFrameTime;
-                _latest.GpuFrameMs = (float)timing.gpuFrameTime;
+                // 0 = the GPU did not return this frame's timing (Unity documents it): not measured.
+                _latest.GpuFrameMs = GpuTime.MeasuredOrNaN(timing.gpuFrameTime);
             }
             else
             {
