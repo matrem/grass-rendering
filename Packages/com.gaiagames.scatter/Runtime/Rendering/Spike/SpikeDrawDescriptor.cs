@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// One draw of the spike, read by the args finalize kernel. Mirrored in HLSL by

@@ -1,4 +1,4 @@
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>Summary of one benchmark case: median and 99th percentile of every <see cref="SpikeBenchmarkMetric"/>.</summary>
     public sealed class SpikeBenchmarkResult

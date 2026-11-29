@@ -139,3 +139,6 @@ crashlytics-build.properties
 
 # Profiler and GPU captures
 /[Pp]rofiler[Cc]aptures/
+
+# API documentation tool: the DocFX config written for this PC by Tools/ApiDocs/Build-ApiDocs.ps1.
+/Tools/ApiDocs/docfx.local.json

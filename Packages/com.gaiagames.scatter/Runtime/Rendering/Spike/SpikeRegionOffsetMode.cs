@@ -1,4 +1,4 @@
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// How a BRG draw command points at its region of the visible list (Implementation Phase 1, S1).

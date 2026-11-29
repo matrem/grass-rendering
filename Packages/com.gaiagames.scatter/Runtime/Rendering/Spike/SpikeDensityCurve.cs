@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// Phase 1b density curve over distance (design 5.2, 5.3): 1 up to <see cref="NearDistanceMeters"/>, then linear to

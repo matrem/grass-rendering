@@ -1,0 +1,11 @@
+{
+  "name": "com.gaiagames.diagnostics",
+  "displayName": "GaiaGames Diagnostics",
+  "version": "0.1.0",
+  "unity": "6000.6",
+  "description": "In-game debug HUD for URP: frame times, GC allocation and URP pass GPU timings, values over the targets in red, and per-frame CSV recording. Other systems add their own HUD sections and CSV columns.",
+  "dependencies": {
+    "com.unity.render-pipelines.universal": "17.6.0",
+    "com.unity.modules.uielements": "1.0.0"
+  }
+}

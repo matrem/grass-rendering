@@ -1,0 +1,26 @@
+{
+  "name": "GaiaGames.Scatter.Tests",
+  "rootNamespace": "GaiaGames.Scatter.Tests",
+  "references": [
+    "GaiaGames.Scatter.Runtime",
+    "GaiaGames.Diagnostics.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": true,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

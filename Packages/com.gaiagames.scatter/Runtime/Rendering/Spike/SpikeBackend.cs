@@ -1,4 +1,4 @@
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>Draw backends compared by the Phase 1 spike (design 6.3), on the same cull output.</summary>
     public enum SpikeBackend

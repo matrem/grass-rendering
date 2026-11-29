@@ -1,7 +1,8 @@
-using Scatter.Diagnostics;
+using GaiaGames.Diagnostics;
+using GaiaGames.Scatter.Diagnostics;
 using UnityEngine;
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// Runs the Phase 1 benchmark (S3) on a <see cref="ScatterSpikeSystem"/>: for each case, applies its settings and
@@ -57,9 +58,10 @@ namespace Scatter.Rendering.Spike
 
         /// <summary>
         /// One frame: records the values of the previous frame for the current case, and moves to the next case
-        /// when this one has enough frames. <paramref name="timings"/> holds the cull and URP pass GPU times.
+        /// when this one has enough frames. <paramref name="timings"/> holds the cull GPU time, <paramref name="passTimes"/>
+        /// the URP pass GPU times.
         /// </summary>
-        internal void Step(in FrameStats frame, in ScatterStageTimings timings)
+        internal void Step(in FrameStats frame, in ScatterStageTimings timings, in UrpPassTimes passTimes)
         {
             if (IsDone)
             {
@@ -79,7 +81,7 @@ namespace Scatter.Rendering.Spike
                 return;
             }
 
-            Record(frame, timings);
+            Record(frame, timings, passTimes);
             if (_frame >= _warmupFrames + _measureFrames)
             {
                 FinishCase();
@@ -87,21 +89,21 @@ namespace Scatter.Rendering.Spike
             }
         }
 
-        private void Record(in FrameStats frame, in ScatterStageTimings timings)
+        private void Record(in FrameStats frame, in ScatterStageTimings timings, in UrpPassTimes passTimes)
         {
             _recorder.Add(SpikeBenchmarkMetric.FrameGpu, frame.GpuFrameMs);
             _recorder.Add(SpikeBenchmarkMetric.FrameCpu, frame.CpuFrameMs);
             _recorder.Add(SpikeBenchmarkMetric.CpuMainThread, frame.CpuMainThreadMs);
             _recorder.Add(SpikeBenchmarkMetric.CpuRenderThread, frame.CpuRenderThreadMs);
             _recorder.Add(SpikeBenchmarkMetric.CullGpu, timings.CullGpuMs);
-            _recorder.Add(SpikeBenchmarkMetric.ShadowsGpu, timings.ShadowsGpuMs);
-            _recorder.Add(SpikeBenchmarkMetric.DepthGpu, timings.DepthGpuMs);
-            _recorder.Add(SpikeBenchmarkMetric.ColourGpu, timings.ColourGpuMs);
-            _recorder.Add(SpikeBenchmarkMetric.MotionVectorsGpu, timings.MotionVectorsGpuMs);
+            _recorder.Add(SpikeBenchmarkMetric.ShadowsGpu, passTimes.ShadowsGpuMs);
+            _recorder.Add(SpikeBenchmarkMetric.DepthGpu, passTimes.DepthGpuMs);
+            _recorder.Add(SpikeBenchmarkMetric.ColourGpu, passTimes.ColourGpuMs);
+            _recorder.Add(SpikeBenchmarkMetric.MotionVectorsGpu, passTimes.MotionVectorsGpuMs);
             _recorder.Add(SpikeBenchmarkMetric.ScatterCpu, _system.TickCpuMs);
             _recorder.Add(SpikeBenchmarkMetric.SubmitCpu, _system.SubmitCpuMs);
-            _recorder.Add(SpikeBenchmarkMetric.CameraGpu, timings.CameraGpuMs);
-            _recorder.Add(SpikeBenchmarkMetric.SsaoGpu, timings.SsaoGpuMs);
+            _recorder.Add(SpikeBenchmarkMetric.CameraGpu, passTimes.CameraGpuMs);
+            _recorder.Add(SpikeBenchmarkMetric.SsaoGpu, passTimes.SsaoGpuMs);
         }
 
         private void FinishCase()

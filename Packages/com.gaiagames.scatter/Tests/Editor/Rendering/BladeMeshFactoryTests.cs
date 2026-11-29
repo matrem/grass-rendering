@@ -1,8 +1,8 @@
 using NUnit.Framework;
-using Scatter.Rendering;
+using GaiaGames.Scatter.Rendering;
 using UnityEngine;
 
-namespace Scatter.Tests.Rendering
+namespace GaiaGames.Scatter.Tests.Rendering
 {
     public sealed class BladeMeshFactoryTests
     {

@@ -9,8 +9,9 @@ Contents: [1. Structure](#1-structure) · [2. Naming and readability](#2-naming-
 
 ## 1. Structure
 
-- **The package is the product.** Scatter code lives in `Packages/com.gaiagames.scatter` and never references `Assets` or terrain code. Prototype-only code (mock terrain, player, test scenes) lives in `Assets`.
-- **Namespaces follow folders:** `Scatter.Chunks`, `Scatter.Rendering`, `Scatter.Ground`, `Scatter.Diagnostics`... inside the assemblies of Phase 0 (`Scatter.Runtime`, `Scatter.Editor`, `Scatter.Tests`, `Scatter.Tests.PlayMode`, `Prototype`, `Prototype.Editor`). Never name a namespace `Debug`: it would hide `UnityEngine.Debug`.
+- **The packages are the product.** Scatter code lives in `Packages/com.gaiagames.scatter`, the debug HUD and the measuring tools in `Packages/com.gaiagames.diagnostics`. Neither references `Assets` or terrain code. The scatter depends on diagnostics, never the reverse: the diagnostics package knows nothing of the scatter, which adds its values through a HUD section (design 12.1). Prototype-only code (mock terrain, player, test scenes) lives in `Assets`.
+- **Assemblies and namespaces start with the company prefix `GaiaGames`**, then the package name, as the package id `com.gaiagames.<package>`: assemblies `GaiaGames.Scatter.Runtime`, `.Editor`, `.Tests`, `.Tests.PlayMode` and `GaiaGames.Diagnostics.Runtime`, `.Editor`, `.Tests`, `.Tests.PlayMode`. The prefix keeps the names unique in any project that imports the packages (two assemblies with the same name do not compile), and keeps `GaiaGames.Diagnostics` apart from `System.Diagnostics`. Prototype code in `Assets` keeps `Prototype` and `Prototype.Editor`. **Namespaces follow folders** under the package namespace: `GaiaGames.Scatter.Chunks`, `GaiaGames.Scatter.Rendering`, `GaiaGames.Scatter.Ground`, `GaiaGames.Scatter.Diagnostics`... Never name a namespace `Debug`: it would hide `UnityEngine.Debug`.
+- **Editor menus.** Every entry of a package goes under a **GaiaGames** submenu: **GameObject > GaiaGames** for commands that add something to a scene (priority 10, so they also appear in the Hierarchy's **Create** menu), **Assets > Create > GaiaGames** for assets (`[CreateAssetMenu]`). A package gets its own submenu there only once it has several entries: **GameObject > GaiaGames > Debug HUD**, **Assets > Create > GaiaGames > Diagnostics Targets**, **Assets > Create > GaiaGames > Scatter > Scatter Quality**. An entry keeps the name of its type. Prototype-only tools stay in the **Scatter Prototype** menu.
 - **One type per file**, file name = type name.
 - **Thin MonoBehaviours.** A MonoBehaviour holds references and settings, and forwards to plain C# classes that do the work. Plain classes are testable in Edit Mode without a scene.
 - **One driver per frame.** A single `ScatterSystem` runs the per-frame work in a fixed order (CPU chunk update, uploads, cull dispatch, draw submission). No `Update()` scattered over many components.
@@ -59,7 +60,8 @@ CPU work:
 - Each CPU stage is wrapped in a `static readonly ProfilerMarker` (`using (s_Marker.Auto())`), named like the HUD timing rows.
 
 How it is checked:
-- **Unit tests:** every per-frame entry point (`ScatterSystem.Tick`, chunk manager update, cull submission...) has an Edit Mode test wrapping one warmed-up call in `Assert.That(() => ..., Is.Not.AllocatingGCMemory())` (Unity Test Framework).
+- **Unit tests:** every per-frame entry point (`ScatterSystem.Tick`, chunk manager update, cull submission...) has an Edit Mode test wrapping one warmed-up call in `Assert.That(() => ..., Is.Not.AllocatingGCMemory())` (Unity Test Framework). So do the `Sample` and `WriteCsv` methods of every HUD section.
+- **A hidden HUD costs nothing.** Debug measuring (GPU markers, readbacks, debug counters) runs only while its HUD section is active (`HudSection.IsActive`, between `OnActivated` and `OnDeactivated`: the HUD shows or records it) or a tool such as a benchmark asks for it. Tested: a hidden HUD's `Tick` does not allocate, and the measuring of each section is off by default.
 - **HUD and CSV:** "GC Allocated In Frame" (`ProfilerRecorder`, Memory category) is shown in the HUD and logged in the CSV, in red when > 0. The visible HUD builds a few strings at a low rate, so acceptance runs use the CSV logger with the HUD hidden; the CSV logger writes into a preallocated buffer, flushed at the end of the run.
 - Incremental GC stays enabled (Player Settings) as a safety net, not as a solution.
 
@@ -93,11 +95,12 @@ How it is checked:
 | Content | Place |
 |---|---|
 | What to install, set up, call, and what the user sees | Package `README.md` (entry point) and `Documentation~/Manual` |
+| The public API: types, members, units (generated from the `///` comments, never edited by hand) | `Documentation~/Api` (`Tools/ApiDocs/Build-ApiDocs.ps1`) |
 | How the package works inside: classes, frame workflow, data flow, Unity APIs used | `Documentation~/Internals` |
 | What is built and why | Design document |
 | The prototype repository (scenes, mock terrain, builds, measurements) | `Docs/ProjectGuide.md` |
 
-A Manual page never links into Internals: if a user needs an internal to use the package, the usage is wrong. `Documentation~` ends with `~`, so Unity does not import it as assets, but it travels with the package.
+Each package (scatter, diagnostics) has its own `README.md`, `Documentation~/Manual`, `Documentation~/Api` (generated) and `Documentation~/Internals`; a page may link to the other package's page of the same kind. A Manual page never links into Internals: if a user needs an internal to use the package, the usage is wrong. `Documentation~` ends with `~`, so Unity does not import it as assets, but it travels with the package.
 
 **In the code.**
 - **Every class and struct** has a `///` summary: its role, who creates and owns it, its lifetime (created at startup, per settings change...), and when it runs (every frame from `Tick`, from a Unity callback...). `public` summaries are written for the user; `internal` ones for the maintainer.
@@ -108,6 +111,7 @@ A Manual page never links into Internals: if a user needs an internal to use the
   - values that arrive late (GPU timings, readback counters): how many frames late.
 - **Unity APIs.** The first use of a non-trivial Unity API in a file has a short comment and the name of its entry in `Documentation~/Internals/UnityConcepts.md`: `// ProfilingScope: GPU marker around the cull (UnityConcepts: Profiling markers).` A new API gets its entry in the same change.
 - **HLSL.** Every kernel and every shader pass has a header comment: what it computes, the thread mapping (one thread per...), the buffers and globals it reads and writes, and the C# class that dispatches or draws it.
+- **Public API.** The `///` summaries of `public` types and members are the package's API reference: `Tools/ApiDocs/Build-ApiDocs.ps1` generates them as Markdown into `Documentation~/Api`, committed with the code, and lists every public member without a summary as a warning. Write them for the user (what it is, the unit, when to call it, whether it allocates). After a change to a public type, member or comment, run the script and commit `Documentation~/Api` in the same change; `-Check` tells whether it is up to date.
 
 **Writing.** Short sentences, one idea each; the vocabulary of design 2; Mermaid diagrams top to bottom. Describe what the code does today, not what it did before.
 - A page of more than one screen (about 60 lines) with five sections or more starts with a **contents line**: `Contents: [Section](#section) · [Next section](#next-section)`, placed just before the first section. Update it when a section is added, renamed or removed.

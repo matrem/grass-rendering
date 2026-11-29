@@ -1,11 +1,12 @@
 using System.Collections;
 using NUnit.Framework;
-using Scatter.Diagnostics;
-using Scatter.Rendering.Spike;
+using GaiaGames.Diagnostics;
+using GaiaGames.Scatter.Diagnostics;
+using GaiaGames.Scatter.Rendering.Spike;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace Scatter.Tests.PlayMode.Rendering.Spike
+namespace GaiaGames.Scatter.Tests.PlayMode.Rendering.Spike
 {
     /// <summary>A short benchmark (one view, small counts, few frames) on a real spike system.</summary>
     public sealed class SpikeBenchmarkRunnerTests
@@ -133,6 +134,8 @@ namespace Scatter.Tests.PlayMode.Rendering.Spike
             camera.targetTexture = _target;
             _sampler = new FrameStatsSampler(MeasureFrames);
             _passTimings = new UrpPassTimings();
+            // No spike here to turn the cull GPU time on (it does while a benchmark runs): the test does it.
+            _system.CullTimingEnabled = true;
             return camera;
         }
 
@@ -143,8 +146,9 @@ namespace Scatter.Tests.PlayMode.Rendering.Spike
                 _sampler.Sample();
                 ScatterStageTimings timings = ScatterStageTimings.NotMeasured;
                 timings.CullGpuMs = _system.Config.ScatterEnabled ? _system.CullGpuMs : float.NaN;
-                _passTimings.Fill(ref timings);
-                runner.Step(_sampler.Latest, timings);
+                UrpPassTimes passTimes = UrpPassTimes.NotMeasured;
+                _passTimings.Fill(ref passTimes);
+                runner.Step(_sampler.Latest, timings, passTimes);
                 _system.Tick(camera, true);
                 yield return null;
             }

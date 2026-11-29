@@ -1,12 +1,12 @@
 using UnityEngine;
 
-namespace Scatter
+namespace GaiaGames.Scatter
 {
     /// <summary>
     /// Settings of one quality tier (design 2: quality tier; design 12: targets).
     /// GPU buffers are sized from these values at startup.
     /// </summary>
-    [CreateAssetMenu(menuName = "Scatter/Scatter Quality", fileName = "ScatterQuality")]
+    [CreateAssetMenu(menuName = "GaiaGames/Scatter/Scatter Quality", fileName = "ScatterQuality")]
     public sealed class ScatterQuality : ScriptableObject
     {
         private const float MinRingWidthMeters = 1f;
@@ -24,10 +24,8 @@ namespace Scatter
         [SerializeField, Min(1), Tooltip("Maximum number of chunk generations dispatched per frame (design 5.1).")]
         private int _generationBudgetChunksPerFrame = 4;
 
-        [Header("Targets (design 12), shown in red in the HUD when exceeded")]
-        [SerializeField, Min(1f), Tooltip("Whole-frame time target, 99th percentile, in milliseconds.")]
-        private float _frameTimeTargetMs = 16.7f;
-
+        // The whole-frame target is not a scatter setting: it is in the diagnostics package's DiagnosticsTargets.
+        [Header("Budgets (design 12), shown in red in the HUD's Scatter group when exceeded")]
         [SerializeField, Min(0.1f), Tooltip("Scatter GPU time budget (generation + cull + all passes), in milliseconds.")]
         private float _scatterGpuBudgetMs = 2.5f;
 
@@ -37,19 +35,33 @@ namespace Scatter
         [SerializeField, Min(0.05f), Tooltip("Scatter CPU main-thread time budget, in milliseconds.")]
         private float _scatterCpuMainBudgetMs = 0.5f;
 
+        /// <summary>Multiplier applied to the density of every layer (unitless).</summary>
         public float DensityMultiplier => _densityMultiplier;
+
+        /// <summary>Highest shadow mode any layer may use on this tier (design 7).</summary>
         public ScatterShadowMode MaxShadowMode => _maxShadowMode;
+
+        /// <summary>Maximum number of chunk generations dispatched per frame (design 5.1).</summary>
         public int GenerationBudgetChunksPerFrame => _generationBudgetChunksPerFrame;
-        public float FrameTimeTargetMs => _frameTimeTargetMs;
+
+        /// <summary>
+        /// Scatter GPU time budget (generation, cull and all passes), in milliseconds. Not checked yet (Phase 2).
+        /// </summary>
         public float ScatterGpuBudgetMs => _scatterGpuBudgetMs;
+
+        /// <summary>Generation GPU time budget in any single frame, in milliseconds.</summary>
         public float GenerationGpuBudgetMs => _generationGpuBudgetMs;
+
+        /// <summary>Scatter CPU main-thread time budget, in milliseconds.</summary>
         public float ScatterCpuMainBudgetMs => _scatterCpuMainBudgetMs;
 
+        /// <summary>Number of rings (design 5.3).</summary>
         public int RingCount => _ringOuterDistancesMeters.Length;
 
         /// <summary>Scatter range: outer distance of the last ring, in meters.</summary>
         public float ScatterRangeMeters => _ringOuterDistancesMeters[_ringOuterDistancesMeters.Length - 1];
 
+        /// <summary>Outer distance of a ring, in meters (ring 0 is the nearest).</summary>
         public float GetRingOuterDistanceMeters(int ring)
         {
             return _ringOuterDistancesMeters[ring];

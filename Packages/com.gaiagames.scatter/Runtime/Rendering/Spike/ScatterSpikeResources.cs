@@ -1,12 +1,12 @@
 using UnityEngine;
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// Shaders of the Phase 1 spike. The asset lives in a Resources folder of the package so that Play Mode
     /// tests also find it in players (<see cref="Load"/>).
     /// </summary>
-    [CreateAssetMenu(menuName = "Scatter/Spike Resources", fileName = ResourceName)]
+    [CreateAssetMenu(menuName = "GaiaGames/Scatter/Spike Resources", fileName = ResourceName)]
     public sealed class ScatterSpikeResources : ScriptableObject
     {
         public const string ResourceName = "ScatterSpikeResources";

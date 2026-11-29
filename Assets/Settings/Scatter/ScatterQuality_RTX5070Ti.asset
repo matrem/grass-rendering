@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 84bcf43e871054847a6f7ddd7124daea, type: 3}
   m_Name: ScatterQuality_RTX5070Ti
-  m_EditorClassIdentifier: Scatter.Runtime::Scatter.ScatterQuality
+  m_EditorClassIdentifier: GaiaGames.Scatter.Runtime::GaiaGames.Scatter.ScatterQuality
   _densityMultiplier: 1
   _ringOuterDistancesMeters:
   - 30
@@ -19,7 +19,6 @@ MonoBehaviour:
   - 200
   _maxShadowMode: 2
   _generationBudgetChunksPerFrame: 4
-  _frameTimeTargetMs: 8.3
   _scatterGpuBudgetMs: 2
   _generationGpuBudgetMs: 0.3
   _scatterCpuMainBudgetMs: 0.5

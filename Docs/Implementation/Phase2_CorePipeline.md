@@ -12,7 +12,7 @@ Part of the [implementation plan](README.md) (progress, rules, how the plan is k
 6. [ ] Cull compute (6.2): args reset, cluster frustum test, LOD, N by rank, atomic reserve with region overflow guard, index write.
 7. [ ] BRG backend (and RenderMeshIndirect backend behind the same interface).
 8. [ ] Blade shader v1: unpack the packed blade, place and orient blade, density fade by rank and widening (6.4). Includes `DepthOnly` and `DepthNormals` passes from the start (8.1: required with depth priming).
-9. [ ] Debug (12.1, 12.2): stats buffer written by the cull + `AsyncGPUReadback`; HUD timings per stage, blade counts, arena and visible-list fill, overflow and pool-full warnings; views by LOD, ring and rank, cluster grid; freeze culling; backend switch.
+9. [ ] Debug (12.1, 12.2): stats buffer written by the cull + `AsyncGPUReadback`; HUD rows in `ScatterHudSection` (Phase 1c): timings per stage, blade counts, arena and visible-list fill, overflow and pool-full warnings; views by LOD, ring and rank, cluster grid; freeze culling; backend switch.
    - Debug controls panel: design 12.2 lists more controls than free function keys. Choose between URP's Rendering Debugger (`DebugManager`, custom panel with toggles and enums, Editor and development players, mouse, keyboard or gamepad) and buttons in the HUD (UI Toolkit); decide with the user before building it.
 10. [ ] Tests:
    - CPU: chunk/cluster coordinate maths (negative coordinates, floating-origin shift), ring choice and hysteresis, generation queue order, block allocator and pool-full policy, packing and unpacking of the packed blade.

@@ -1,7 +1,7 @@
 using NUnit.Framework;
-using Scatter.Rendering.Spike;
+using GaiaGames.Scatter.Rendering.Spike;
 
-namespace Scatter.Tests.Rendering.Spike
+namespace GaiaGames.Scatter.Tests.Rendering.Spike
 {
     /// <summary>The Phase 1b density curve and width factor (C# side; SpikeCullerTests checks the HLSL side on the GPU).</summary>
     public sealed class SpikeDensityCurveTests

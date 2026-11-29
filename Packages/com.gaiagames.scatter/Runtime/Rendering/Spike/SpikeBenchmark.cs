@@ -1,13 +1,13 @@
 using System;
 using System.Globalization;
 using System.IO;
-using Scatter.Diagnostics;
+using GaiaGames.Diagnostics;
 using UnityEngine;
 #if SCATTER_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
 
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>
     /// Spike benchmark (Phase 1 S3, Phase 1b) in the spike scene: runs the cases of a <see cref="SpikeBenchmarkMode"/>
@@ -45,7 +45,7 @@ namespace Scatter.Rendering.Spike
         private ScatterSpike _spike;
 
         [SerializeField, Tooltip("Debug HUD, hidden during the run (optional).")]
-        private ScatterDebugHud _hud;
+        private DebugHud _hud;
 
         [Header("Views")]
         [SerializeField, Tooltip("Camera positions of the views (meters).")]
@@ -93,6 +93,10 @@ namespace Scatter.Rendering.Spike
 #endif
 
         private FrameStatsSampler _sampler;
+
+        // URP pass GPU times, measured only while a run is in progress (created by StartBenchmark, released at the end).
+        private UrpPassTimings _passTimings;
+        private UrpPassTimes _passTimes = UrpPassTimes.NotMeasured;
         private SpikeBenchmarkRunner _runner;
         private SpikeBenchmarkMode _mode;
         private SpikeUrpSettings _urpSettings;
@@ -149,6 +153,7 @@ namespace Scatter.Rendering.Spike
             _objectsEnabledBefore = _spike.System.Config.ObjectsEnabled;
             _runner = new SpikeBenchmarkRunner(_spike.System, _spike.CullCamera.transform, cases, views, warmupFrames, measureFrames, _urpSettings, _objectsEnabled);
             _sampler = new FrameStatsSampler(measureFrames);
+            _passTimings = new UrpPassTimings();
             _spike.ForceStatsReadback = true;
             if (_hud != null)
             {
@@ -200,6 +205,8 @@ namespace Scatter.Rendering.Spike
             _probe?.Dispose();
             _probe = null;
             _sampler?.Dispose();
+            _passTimings?.Dispose();
+            _passTimings = null;
             _sampler = null;
             _runner = null;
         }
@@ -207,8 +214,8 @@ namespace Scatter.Rendering.Spike
         // Every frame, before ScatterSpike.LateUpdate (DefaultExecutionOrder -100). Steps:
         // 1. F10 starts the full run;
         // 2. GPU marker probe mode: probe instead of benchmark, then quit;
-        // 3. while running: sample the frame values and step the runner, which records the previous frame and applies
-        //    the case settings and camera view of this frame (before this frame's cull);
+        // 3. while running: sample the frame values and the URP pass times, and step the runner, which records the
+        //    previous frame and applies the case settings and camera view of this frame (before this frame's cull);
         // 4. when the last case is done: restore the settings, write the CSV, and quit when started from the command line.
         private void LateUpdate()
         {
@@ -232,9 +239,10 @@ namespace Scatter.Rendering.Spike
                 return;
             }
 
-            // 3. Measure. _spike.Timings are those of the previous frame: ScatterSpike updates them after this.
+            // 3. Measure. The spike timings are those of the previous frame: ScatterSpike updates them after this.
             _sampler.Sample();
-            _runner.Step(_sampler.Latest, _spike.Timings);
+            _passTimings.Fill(ref _passTimes);
+            _runner.Step(_sampler.Latest, _spike.Timings, _passTimes);
 
             // 4. End of the run.
             if (_runner.IsDone)
@@ -319,6 +327,8 @@ namespace Scatter.Rendering.Spike
             _runner = null;
             _spike.System.SetObjectsEnabled(_objectsEnabledBefore);
             _sampler.Dispose();
+            _passTimings.Dispose();
+            _passTimings = null;
             _sampler = null;
             _spike.ForceStatsReadback = false;
             if (_hud != null)

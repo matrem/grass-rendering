@@ -1,8 +1,8 @@
 # Phase 1 spike internals
 
-Part of the [package internals](README.md). Code: `Runtime/Rendering/Spike` (namespace `Scatter.Rendering.Spike`) and `Shaders/Spike`. Scene: `Assets/Scenes/Spike_Draw.unity` of the prototype.
+Part of the [package internals](README.md). Code: `Runtime/Rendering/Spike` (namespace `GaiaGames.Scatter.Rendering.Spike`) and `Shaders/Spike`. Scene: `Assets/Scenes/Spike_Draw.unity` of the prototype.
 
-**Temporary code.** The spike answered the questions of Phase 1 and 1b of the prototype: does BRG draw indirect commands from our own GPU buffers, which draw command type suits blades and objects, and what each cost lever saves (design 6.3, 10.1). Phase 2 replaces it with the real pipeline. `BladeMeshFactory` and the diagnostics stay.
+**Temporary code.** The spike answered the questions of Phase 1 and 1b of the prototype: does BRG draw indirect commands from our own GPU buffers, which draw command type suits blades and objects, and what each cost lever saves (design 6.3, 10.1). Phase 2 replaces it with the real pipeline. `BladeMeshFactory` and `ScatterHudSection` stay.
 
 What it draws: up to 4M grass blades (no generation: test instances spread evenly over a 150 m square) and 16k small rocks (the Object layer), culled every frame on the GPU and drawn in all five URP passes, by BRG or by the `Graphics.Render*Indirect` baseline.
 
@@ -57,8 +57,8 @@ sequenceDiagram
     Note over Y,C: commands go into the command buffer, nothing runs yet
     Y->>G: Graphics.ExecuteCommandBuffer
     Note over C,G: Reset counters, Cull blades, Cull rocks, Finalize args:<br/>visible list and draw arguments of this frame
-    Y-->>G: AsyncGPUReadback of the counters (4 times per second)
-    S->>S: timings and status for the HUD
+    Y-->>G: AsyncGPUReadback of the counters (4 times per second: StatsRefreshSeconds, independent of the HUD refresh rate)
+    S->>S: timings and status for its HUD section
     U->>B: OnPerformCulling (camera view)
     B-->>U: draw commands: region, draw arguments, split mask
     U->>B: OnPerformCulling (main light: one split per shadow cascade)
@@ -71,10 +71,10 @@ Step by step (the numbers are those of the code comments).
 
 **`ScatterSpike.LateUpdate`**
 1. Keys: settings changes go to the system at once (see [Controls](#controls)).
-2. Debug counters this frame? Yes 4 times per second, while the HUD is visible or a benchmark forces it.
+2. What to measure: the cull GPU time (`CullTimingEnabled`) while the HUD shows or records the scatter section, or a benchmark runs; the debug counters 4 times per second (`StatsRefreshSeconds`, independent of the HUD refresh rate), while the HUD is visible or a benchmark forces it.
 3. `ScatterSpikeSystem.Tick` (below).
-4. Timings for the HUD: CPU time of `Tick`, GPU time of the cull (`Scatter Cull` marker) and of URP's passes. GPU times are a few frames late.
-5. HUD status text, only when the counters were asked for and the HUD is visible (it allocates a string).
+4. Timings: CPU time of `Tick` and GPU time of the cull (`Scatter Cull` marker, NaN while not measured), for the HUD section and the benchmark. GPU times are a few frames late.
+5. HUD section (`ScatterHudSection`, [Diagnostics.md](Diagnostics.md)): the timings and the tier of the current quality level every frame; the status text only when the counters were asked for and the HUD is visible (it allocates a string).
 
 **`ScatterSpikeSystem.Tick`**
 1. Take the CPU time the BRG callbacks spent during the previous frame's rendering. Stop here if the scatter is off.
@@ -184,7 +184,7 @@ Shaders: `SpikeBladeMesh`, `SpikeBladeProcedural`, `SpikeObject`, each with the 
 
 ## Controls
 
-The spike shows its state under the HUD header, with the counters read back from the GPU: visible entries per region and entries skipped by overflow (red when > 0). The HUD timing rows show the spike CPU time and the cull GPU time.
+The spike shows its state in the HUD's Scatter group, after the spike CPU time and the cull GPU time, with the counters read back from the GPU: visible entries per region and entries skipped by overflow (red when > 0). The URP pass times are in the HUD's own URP passes group.
 
 | Key | Action |
 |---|---|
@@ -201,7 +201,7 @@ The spike shows its state under the HUD header, with the counters read back from
 
 ## Benchmark
 
-`SpikeBenchmark` (in the spike scene) runs a list of cases from fixed camera views and writes one CSV row per case to `persistentDataPath/ScatterLogs/spike_benchmark_<mode>_<date>.csv`. It runs before `ScatterSpike` each frame (execution order -100), so a case's settings and view apply to the same frame's cull. For each case, `SpikeBenchmarkRunner` applies the settings and the view, waits 60 frames (GPU timings arrive late), records 300 frames, and keeps the median and 99th percentile of each metric. Render scale and shadow map changes are undone at the end, on disable and on quit; if the player quits early, the finished cases are written to a `_partial` file.
+`SpikeBenchmark` (in the spike scene) runs a list of cases from fixed camera views and writes one CSV row per case to `persistentDataPath/ScatterLogs/spike_benchmark_<mode>_<date>.csv`. It runs before `ScatterSpike` each frame (execution order -100), so a case's settings and view apply to the same frame's cull. For each case, `SpikeBenchmarkRunner` applies the settings and the view, waits 60 frames (GPU timings arrive late), records 300 frames, and keeps the median and 99th percentile of each metric. Render scale and shadow map changes are undone at the end, on disable and on quit; if the player quits early, the finished cases are written to a `_partial` file. While a run is in progress it owns a `UrpPassTimings` (the GPU time of URP's passes) and makes the spike measure the cull GPU time (`ForceStatsReadback`); both stop at the end of the run.
 
 | Flag (development player of `Spike_Draw`) | Cases |
 |---|---|
@@ -216,7 +216,7 @@ The spike shows its state under the HUD header, with the counters read back from
 
 | Class | Role |
 |---|---|
-| `ScatterSpike` | Scene driver: settings, keys, HUD status and timings. Runs the system in `LateUpdate`. |
+| `ScatterSpike` | Scene driver: settings, keys, the HUD section (timings, status). Runs the system in `LateUpdate`. |
 | `ScatterSpikeSystem` | Owns everything; creates the content, materials and the 7 draws in both backends; `Tick` culls for one camera. |
 | `ScatterSpikeConfig` | Startup settings. Buffers are sized from the maximum counts; active counts and draw choices change at runtime. |
 | `ScatterSpikeResources` | ScriptableObject with the spike shaders and the rock mesh, in the package `Resources` folder (found in players too). |

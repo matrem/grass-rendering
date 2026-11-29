@@ -1,4 +1,4 @@
-namespace Scatter.Rendering.Spike
+namespace GaiaGames.Scatter.Rendering.Spike
 {
     /// <summary>Values measured every frame by the Phase 1 benchmark (S3), in milliseconds.</summary>
     public enum SpikeBenchmarkMetric

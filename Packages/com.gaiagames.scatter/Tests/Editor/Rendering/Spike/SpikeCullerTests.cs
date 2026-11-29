@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Scatter.Rendering.Spike;
+using GaiaGames.Scatter.Rendering.Spike;
 using Unity.Collections.LowLevel.Unsafe;
 using UnityEditor;
 using UnityEngine;
@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 using UnityEngine.TestTools.Constraints;
 using Is = UnityEngine.TestTools.Constraints.Is;
 
-namespace Scatter.Tests.Rendering.Spike
+namespace GaiaGames.Scatter.Tests.Rendering.Spike
 {
     /// <summary>
     /// GPU tests of SpikeCull.compute: dispatch on small inputs, read back, compare with a C# reference.

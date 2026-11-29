@@ -148,10 +148,13 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 57169210ba726714887089f9b45f48b6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Scatter.Runtime::Scatter.Rendering.Spike.ScatterSpike
+  m_EditorClassIdentifier: GaiaGames.Scatter.Runtime::GaiaGames.Scatter.Rendering.Spike.ScatterSpike
   _resources: {fileID: 11400000, guid: d37068d458b39d34da2b1bdb56e89c31, type: 2}
   _cullCamera: {fileID: 1999715147}
   _hud: {fileID: 2018861910}
+  _tiersPerQualityLevel:
+  - {fileID: 11400000, guid: 17e3cd2d55bdefa4cbaeb9cd179dad55, type: 2}
+  - {fileID: 11400000, guid: 36a028db9f45aca449f6636b22fe6112, type: 2}
   _bladeCountSteps: 00000400000010000000200000004000i
   _initialBladeCountStep: 1
   _objectCount: 16384
@@ -198,7 +201,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 530599e12766ea64587e6426a429ec0a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Scatter.Runtime::Scatter.Rendering.Spike.SpikeBenchmark
+  m_EditorClassIdentifier: GaiaGames.Scatter.Runtime::GaiaGames.Scatter.Rendering.Spike.SpikeBenchmark
   _spike: {fileID: 373400071}
   _hud: {fileID: 2018861910}
   _viewPositions:
@@ -484,20 +487,20 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3295150811154412534, guid: 664b32427d1928e41aaeb95318ebc346, type: 3}
-      propertyPath: _qualityPerLevel.Array.size
+      propertyPath: _targetsPerQualityLevel.Array.size
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 3295150811154412534, guid: 664b32427d1928e41aaeb95318ebc346, type: 3}
-      propertyPath: '_qualityPerLevel.Array.data[0]'
+      propertyPath: '_targetsPerQualityLevel.Array.data[0]'
       value: 
-      objectReference: {fileID: 11400000, guid: 17e3cd2d55bdefa4cbaeb9cd179dad55, type: 2}
+      objectReference: {fileID: 11400000, guid: 62a73a133ee149fab96a771a39fd1845, type: 2}
     - target: {fileID: 3295150811154412534, guid: 664b32427d1928e41aaeb95318ebc346, type: 3}
-      propertyPath: '_qualityPerLevel.Array.data[1]'
+      propertyPath: '_targetsPerQualityLevel.Array.data[1]'
       value: 
-      objectReference: {fileID: 11400000, guid: 36a028db9f45aca449f6636b22fe6112, type: 2}
+      objectReference: {fileID: 11400000, guid: 6e1ed2d881004afeb7a803aeb572bb28, type: 2}
     - target: {fileID: 7427843409409698422, guid: 664b32427d1928e41aaeb95318ebc346, type: 3}
       propertyPath: m_Name
-      value: ScatterDebugHud
+      value: DebugHud
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -514,7 +517,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dae27079c6043f9439f7bbe17dd9402c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Scatter.Runtime::Scatter.Diagnostics.ScatterDebugHud
+  m_EditorClassIdentifier: GaiaGames.Diagnostics.Runtime::GaiaGames.Diagnostics.DebugHud
 --- !u!1 &2131552273
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,7 +1,7 @@
 using NUnit.Framework;
-using Scatter.Rendering.Spike;
+using GaiaGames.Scatter.Rendering.Spike;
 
-namespace Scatter.Tests.Rendering.Spike
+namespace GaiaGames.Scatter.Tests.Rendering.Spike
 {
     public sealed class SpikeShadowCasterMaskTests
     {

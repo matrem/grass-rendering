@@ -2,7 +2,7 @@
   "name": "Prototype",
   "rootNamespace": "Prototype",
   "references": [
-    "Scatter.Runtime",
+    "GaiaGames.Scatter.Runtime",
     "Unity.InputSystem",
     "Unity.RenderPipelines.Core.Runtime",
     "Unity.RenderPipelines.Universal.Runtime"

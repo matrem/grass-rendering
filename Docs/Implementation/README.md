@@ -14,6 +14,7 @@ The only place where phase status is written.
 | [0 - Project setup](Phase0_Setup.md) | An empty, measurable project | Done |
 | [1 - Spikes](Phase1_Spikes.md) | Prove the BRG draw path, choose the draw command types | Done |
 | [1b - Cost investigation](Phase1b_CostInvestigation.md) | Understand the scatter GPU cost and the levers that reduce it | Done |
+| [1c - Diagnostics package](Phase1c_DiagnosticsPackage.md) | The debug HUD in its own package, extended by HUD sections | In progress (implemented, waiting for the review) |
 | [2 - Core pipeline on a flat ground](Phase2_CorePipeline.md) | The two-stage pipeline on a flat ground source | Not started |
 | [3 - Layers](Phase3_Layers.md) | Several layers through one pipeline | Not started |
 | [4 - Terrain adapter and streaming](Phase4_TerrainStreaming.md) | Scatter on a streamed terrain through the adapter | Not started |

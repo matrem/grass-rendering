@@ -1,10 +1,10 @@
 using NUnit.Framework;
-using Scatter.Rendering.Spike;
+using GaiaGames.Scatter.Rendering.Spike;
 using UnityEngine;
 using UnityEngine.TestTools.Constraints;
 using Is = UnityEngine.TestTools.Constraints.Is;
 
-namespace Scatter.Tests.Rendering.Spike
+namespace GaiaGames.Scatter.Tests.Rendering.Spike
 {
     public sealed class ScatterSpikeSystemTests
     {
@@ -49,6 +49,19 @@ namespace Scatter.Tests.Rendering.Spike
         }
 
         [Test]
+        public void CullTiming_IsOffByDefault_AndNotMeasuredWhileOff()
+        {
+            Assert.That(_system.CullTimingEnabled, Is.False, "A hidden HUD must cost nothing: the driver turns it on.");
+            _system.Tick(_camera, false);
+            Assert.That(_system.CullGpuMs, Is.NaN);
+
+            _system.CullTimingEnabled = true;
+            _system.Tick(_camera, false);
+            _system.CullTimingEnabled = false;
+            Assert.That(_system.CullGpuMs, Is.NaN, "No old value once it is off.");
+        }
+
+        [Test]
         public void Tick_DoesNotAllocate()
         {
             _system.Tick(_camera, false);
@@ -66,6 +79,20 @@ namespace Scatter.Tests.Rendering.Spike
             UnityEngine.Rendering.AsyncGPUReadback.WaitAllRequests();
 
             Assert.That(() => _system.Tick(_camera, true), Is.Not.AllocatingGCMemory());
+        }
+
+        [Test]
+        public void Tick_WithCullTiming_DoesNotAllocate()
+        {
+            _system.CullTimingEnabled = true;
+            _system.Tick(_camera, false);
+            _system.Tick(_camera, false);
+
+            Assert.That(() =>
+            {
+                _system.Tick(_camera, false);
+                _ = _system.CullGpuMs;
+            }, Is.Not.AllocatingGCMemory());
         }
 
         [Test]

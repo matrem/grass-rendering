@@ -1,0 +1,6 @@
+# API filter of the scatter package (docfx.json). The Phase 1 spike is public test code that will be removed
+# (package README: "do not build on it"): it stays out of the API documentation.
+apiRules:
+  - exclude:
+      uidRegex: ^GaiaGames\.Scatter\.Rendering\.Spike$
+      type: Namespace
