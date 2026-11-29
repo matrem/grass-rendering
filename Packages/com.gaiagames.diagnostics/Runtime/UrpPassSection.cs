@@ -3,8 +3,9 @@ namespace GaiaGames.Diagnostics
     /// <summary>
     /// The HUD's "URP passes" group and its CSV columns: GPU time of the camera, shadows, SSAO, depth, colour and motion
     /// vectors passes (<see cref="UrpPassTimings"/>), red when over the limits of <see cref="DiagnosticsTargets"/>.
-    /// Created by <see cref="DebugHud"/> in <c>OnEnable</c> when its "URP Pass Timings" setting is on, disposed in
-    /// <c>OnDisable</c>; always the second section. Samples the timings itself every frame.
+    /// Created by <see cref="DebugHud"/> when it wakes (shown or recording) and its "URP Pass Timings" setting is on,
+    /// disposed when it sleeps, so the URP recorders run only while the HUD measures; always the second section.
+    /// Samples the timings itself every frame.
     /// </summary>
     internal sealed class UrpPassSection : HudSection, System.IDisposable
     {

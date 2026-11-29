@@ -83,7 +83,8 @@ namespace GaiaGames.Diagnostics.Tests.PlayMode
 
             hud.enabled = false;
             yield return null;
-            Assert.That(GetPanelRoot(panelRenderer).Q<Label>(), Is.Null);
+            Assert.That(panelRenderer.enabled, Is.False, "A disabled HUD turns its panel off.");
+            Assert.That(hud.IsMeasuring, Is.False);
 
             hud.enabled = true;
             yield return WaitFrames();
@@ -91,7 +92,7 @@ namespace GaiaGames.Diagnostics.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Hud_VisibleFalse_HidesLabel()
+        public IEnumerator Hud_VisibleFalse_HidesLabel_AndShowsItAgain()
         {
             PanelRenderer panelRenderer = CreateHudWithPanel(out DebugHud hud);
             yield return WaitFrames();
@@ -99,9 +100,94 @@ namespace GaiaGames.Diagnostics.Tests.PlayMode
 
             hud.Visible = false;
             Assert.That(label.style.display.value, Is.EqualTo(DisplayStyle.None));
+            Assert.That(panelRenderer.enabled, Is.False, "A hidden HUD turns its panel off.");
+            yield return WaitFrames();
 
             hud.Visible = true;
             Assert.That(label.style.display.value, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(panelRenderer.enabled, Is.True);
+            yield return WaitFrames();
+            AssertHudLabelShown(panelRenderer);
+        }
+
+        [UnityTest]
+        public IEnumerator Hud_Hidden_Sleeps_AndReleasesEverything()
+        {
+            DebugHud hud = CreateHud();
+            var section = new CountingSection("Custom group");
+            hud.Register(section);
+            yield return WaitFrames();
+            Assert.That(section.IsActive, Is.True);
+            Assert.That(UrpPassTimings.InstanceCount, Is.EqualTo(1), "The HUD measures the URP passes while shown.");
+
+            hud.Visible = false;
+            Assert.That(hud.IsMeasuring, Is.False);
+            Assert.That(hud.Sampler, Is.Null, "Frame sampler released.");
+            Assert.That(UrpPassTimings.InstanceCount, Is.EqualTo(0), "URP pass recorders released.");
+            Assert.That(section.IsActive, Is.False);
+            Assert.That(section.DeactivatedCount, Is.EqualTo(1));
+            int samples = section.SampleCount;
+            yield return WaitFrames();
+            Assert.That(section.SampleCount, Is.EqualTo(samples), "A sleeping HUD does not sample its sections.");
+
+            hud.Visible = true;
+            Assert.That(hud.IsMeasuring, Is.True);
+            Assert.That(section.ActivatedCount, Is.EqualTo(2));
+            yield return WaitFrames();
+            Assert.That(section.SampleCount, Is.GreaterThan(samples));
+            Assert.That(hud.Sampler.History.Count, Is.LessThanOrEqualTo(FramesToWait + 1), "The history restarts.");
+        }
+
+        [UnityTest]
+        public IEnumerator Hud_RecordingWhileHidden_Measures_ThenSleeps()
+        {
+            PanelRenderer panelRenderer = CreateHudWithPanel(out DebugHud hud);
+            var section = new CountingSection("Custom group");
+            hud.Register(section);
+            hud.Visible = false;
+            yield return null;
+            Assert.That(section.IsActive, Is.False);
+
+            hud.StartRecording();
+            Assert.That(hud.IsMeasuring, Is.True);
+            Assert.That(section.IsActive, Is.True);
+            Assert.That(panelRenderer.enabled, Is.False, "Recording does not show the panel.");
+            yield return WaitFrames();
+            hud.StopRecording();
+
+            Assert.That(hud.IsMeasuring, Is.False, "Hidden again once the recording stops.");
+            Assert.That(section.IsActive, Is.False);
+            AssertCsvWritten(hud.LastCsvPath, BuiltInColumnCount + 1);
+        }
+
+        [UnityTest]
+        public IEnumerator Hud_SectionRegisteredWhileAsleep_IsActivatedWhenShown()
+        {
+            DebugHud hud = CreateHud();
+            hud.Visible = false;
+            yield return null;
+
+            var section = new CountingSection("Custom group");
+            hud.Register(section);
+            Assert.That(section.IsActive, Is.False);
+
+            hud.Visible = true;
+            Assert.That(section.IsActive, Is.True);
+
+            hud.Unregister(section);
+            Assert.That(section.IsActive, Is.False, "Unregister deactivates.");
+        }
+
+        [UnityTest]
+        public IEnumerator Hud_Tick_WhileAsleep_DoesNotAllocate()
+        {
+            DebugHud hud = CreateHud();
+            hud.Register(new CountingSection("Custom group"));
+            hud.Visible = false;
+            yield return null;
+            hud.Tick();
+
+            Assert.That(() => hud.Tick(), Is.Not.AllocatingGCMemory());
         }
 
         [UnityTest]
@@ -288,6 +374,20 @@ namespace GaiaGames.Diagnostics.Tests.PlayMode
             }
 
             public int SampleCount { get; private set; }
+
+            public int ActivatedCount { get; private set; }
+
+            public int DeactivatedCount { get; private set; }
+
+            public override void OnActivated()
+            {
+                ActivatedCount++;
+            }
+
+            public override void OnDeactivated()
+            {
+                DeactivatedCount++;
+            }
 
             public override void AddCsvColumns(CsvColumns columns)
             {

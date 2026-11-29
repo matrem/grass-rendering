@@ -26,7 +26,8 @@ flowchart TB
 
 - The driver sets the values in its `LateUpdate`; the HUD reads them in its `Update`, so a CSV row holds the timings of the previous frame. That does not matter: the GPU times are already a few frames late.
 - `WriteCsv` does not allocate (checked by a test). `StatusText` is a string built by the driver only when it changes or at the stats rate while the HUD is visible.
-- The spike benchmark does not use the HUD: it measures frames with its own `FrameStatsSampler` and `UrpPassTimings` of the diagnostics package ([Spike.md: Benchmark](Spike.md#benchmark)).
+- **A hidden HUD costs nothing.** The driver measures the cull GPU time only while the section is active (`HudSection.IsActive`: the HUD shows or records it) or a benchmark runs. Otherwise the `Scatter Cull` marker records nothing (`ScatterSpikeSystem.CullTimingEnabled`) and the cull cell is NaN.
+- The spike benchmark does not use the HUD: it measures frames with its own `FrameStatsSampler` and `UrpPassTimings` of the diagnostics package, both created when a run starts and released at its end ([Spike.md: Benchmark](Spike.md#benchmark)).
 
 ## Where the scatter values come from
 

@@ -71,9 +71,9 @@ Step by step (the numbers are those of the code comments).
 
 **`ScatterSpike.LateUpdate`**
 1. Keys: settings changes go to the system at once (see [Controls](#controls)).
-2. Debug counters this frame? Yes 4 times per second (`StatsRefreshSeconds`, independent of the HUD refresh rate), while the HUD is visible or a benchmark forces it.
+2. What to measure: the cull GPU time (`CullTimingEnabled`) while the HUD shows or records the scatter section, or a benchmark runs; the debug counters 4 times per second (`StatsRefreshSeconds`, independent of the HUD refresh rate), while the HUD is visible or a benchmark forces it.
 3. `ScatterSpikeSystem.Tick` (below).
-4. Timings: CPU time of `Tick` and GPU time of the cull (`Scatter Cull` marker) for the HUD section; GPU time of URP's passes (`UrpPassTimings` of the diagnostics package) for the benchmark. GPU times are a few frames late.
+4. Timings: CPU time of `Tick` and GPU time of the cull (`Scatter Cull` marker, NaN while not measured), for the HUD section and the benchmark. GPU times are a few frames late.
 5. HUD section (`ScatterHudSection`, [Diagnostics.md](Diagnostics.md)): the timings and the tier of the current quality level every frame; the status text only when the counters were asked for and the HUD is visible (it allocates a string).
 
 **`ScatterSpikeSystem.Tick`**
@@ -201,7 +201,7 @@ The spike shows its state in the HUD's Scatter group, after the spike CPU time a
 
 ## Benchmark
 
-`SpikeBenchmark` (in the spike scene) runs a list of cases from fixed camera views and writes one CSV row per case to `persistentDataPath/ScatterLogs/spike_benchmark_<mode>_<date>.csv`. It runs before `ScatterSpike` each frame (execution order -100), so a case's settings and view apply to the same frame's cull. For each case, `SpikeBenchmarkRunner` applies the settings and the view, waits 60 frames (GPU timings arrive late), records 300 frames, and keeps the median and 99th percentile of each metric. Render scale and shadow map changes are undone at the end, on disable and on quit; if the player quits early, the finished cases are written to a `_partial` file.
+`SpikeBenchmark` (in the spike scene) runs a list of cases from fixed camera views and writes one CSV row per case to `persistentDataPath/ScatterLogs/spike_benchmark_<mode>_<date>.csv`. It runs before `ScatterSpike` each frame (execution order -100), so a case's settings and view apply to the same frame's cull. For each case, `SpikeBenchmarkRunner` applies the settings and the view, waits 60 frames (GPU timings arrive late), records 300 frames, and keeps the median and 99th percentile of each metric. Render scale and shadow map changes are undone at the end, on disable and on quit; if the player quits early, the finished cases are written to a `_partial` file. While a run is in progress it owns a `UrpPassTimings` (the GPU time of URP's passes) and makes the spike measure the cull GPU time (`ForceStatsReadback`); both stop at the end of the run.
 
 | Flag (development player of `Spike_Draw`) | Cases |
 |---|---|

@@ -46,7 +46,9 @@ An arrow "A → B" means "B references A".
 ```mermaid
 flowchart TB
     U["DebugHud.Update → Tick"] --> K["Step 1: keys<br/>F1 show or hide, F2 start or stop recording"]
-    K --> S["Step 2: FrameStatsSampler.Sample<br/>frame time, CPU main and render, GPU, GC alloc"]
+    K --> M{"Measuring?<br/>visible or recording"}
+    M -- "no: asleep, stop here" --> Z["Nothing else runs"]
+    M -- "yes" --> S["Step 2: FrameStatsSampler.Sample<br/>frame time, CPU main and render, GPU, GC alloc"]
     S --> H[("FrameTimeHistory<br/>last 300 frame times")]
     S --> SS["Step 3: Sample of every section<br/>URP passes reads its profiler markers"]
     SS --> R{"Recording?"}
@@ -60,6 +62,8 @@ flowchart TB
 
 Steps 1 to 4 never allocate (checked by a test that wraps `Tick` while recording with a section). Step 5 allocates the HUD string, so it runs only at the refresh rate and only while the HUD is visible. The CSV text is produced only when the file is written, at the end of a recording.
 
+**Sleeping.** Hidden and not recording, the HUD sleeps, so a hidden HUD costs nothing. `UpdateMeasuring` runs when `Visible`, `StartRecording`, `StopRecording`, `OnEnable` or `OnDisable` changes the state. Waking creates the `FrameStatsSampler`, the `FrameSection` and the `UrpPassSection` (whose `UrpPassTimings` starts URP's recorders), and calls `SetActive(true)` on every section, which calls its `OnActivated`. Sleeping calls `OnDeactivated` and releases them. The `PanelRenderer` is enabled only while the HUD is visible: a disabled one neither updates nor draws its panel. Turned on again, it keeps its root and the label in it ([Panel Renderer](UnityConcepts.md#panel-renderer)), so the label is only hidden, never removed, and the reload callback is registered once for the life of the HUD. A section's owner reads `HudSection.IsActive` to measure only while the HUD measures (the scatter turns its cull GPU timing on and off with it). Waking allocates (sampler history, recorders): on a key press or a call, never every frame. The history restarts.
+
 **Order with the owners.** A section's owner sets its values from its own `Update` or `LateUpdate`, which can run before or after the HUD's `Update`. A CSV row therefore holds the values of this frame or of the previous one. That does not matter: the GPU times are already a few frames late.
 
 ## Sections
@@ -69,19 +73,19 @@ The HUD keeps three lists:
 | List | Holds | Changes |
 |---|---|---|
 | `_registeredSections` | The sections other systems registered | `Register`, `Unregister`. Kept while the HUD is disabled |
-| `_sections` | The built-in sections (`FrameSection`, then `UrpPassSection` when its setting is on), then the registered ones | Rebuilt on enable, disable, `Register`, `Unregister`. Steps 3 and 5 go through it |
+| `_sections` | The built-in sections (`FrameSection`, then `UrpPassSection` when its setting is on) while the HUD measures, then the registered ones | Rebuilt when the HUD wakes or sleeps, and on `Register`, `Unregister`. Steps 3 and 5 go through it |
 | `_csvSections` | The sections of the current recording | Filled by `StartRecording`. Step 4 goes through it |
 
 **CSV layout.** `StartRecording` clears `CsvColumns` and calls `AddCsvColumns` on every section of `_sections`, in order: each section adds its columns and keeps the indices it gets back. The logger is then given the names (`CsvLogger.SetColumns`; the row buffer is allocated the first time and grows only when a recording has more columns). A section registered during a recording has no indices yet, so it is not in `_csvSections` until the next recording. A section unregistered during a recording leaves `_csvSections` at once: its cells stay empty.
 
-**Built-in sections.** `FrameSection` (always first) reads the HUD's `FrameStatsSampler`. `UrpPassSection` owns a `UrpPassTimings` and reads it in `Sample`. Both are created in `OnEnable` and dropped in `OnDisable`.
+**Built-in sections.** `FrameSection` (always first) reads the HUD's `FrameStatsSampler`. `UrpPassSection` owns a `UrpPassTimings` and reads it in `Sample`. Both are created when the HUD wakes and dropped when it sleeps or is disabled.
 
 ## Classes
 
 | Class | Visibility | Role |
 |---|---|---|
-| `DebugHud` | public | MonoBehaviour of the HUD prefab. Owns the objects below (created in `OnEnable`, freed in `OnDisable`), handles the keys, writes the CSV when recording stops or the component is disabled. Holds the section lists. |
-| `HudSection` | public | Abstract base of a group of the HUD and its CSV columns: `AddCsvColumns`, `Sample`, `WriteCsv`, `AppendText`. |
+| `DebugHud` | public | MonoBehaviour of the HUD prefab. Owns the objects below (created when it wakes, freed when it sleeps or is disabled; see Sleeping), handles the keys, writes the CSV when recording stops or the component is disabled. Holds the section lists. |
+| `HudSection` | public | Abstract base of a group of the HUD and its CSV columns: `OnActivated` and `OnDeactivated` (with `IsActive`), `AddCsvColumns`, `Sample`, `WriteCsv`, `AppendText`. |
 | `DiagnosticsTargets` | public | ScriptableObject: the frame time target and the URP pass limits of one quality level. Not sealed, so a project can add its own targets. |
 | `HudTextWriter` | public | Formatting helpers over a `StringBuilder`: groups, rows, times, counts, bytes, red over a limit, `-` for not measured. Gives the current targets to the sections. |
 | `CsvColumns`, `CsvRow` | public | The column layout of a recording, and the row of the current frame given to `WriteCsv` (a struct over the logger). |
@@ -128,7 +132,7 @@ Comparing with the Unity Profiler:
 | Assembly | Tests |
 |---|---|
 | `GaiaGames.Diagnostics.Tests` (Edit Mode) | `FrameTimeHistoryTests` (nearest-rank percentile, few samples, wrap-around past capacity, no allocation), `FrameStatsSamplerTests` (no allocation), `CsvLoggerTests` (header and rows, NaN and unset cells empty, dot decimal under a comma-decimal culture, dropped rows, new column layout, no allocation), `HudTextWriterTests` (times, counts and bytes: format, red over the limit, `-` when not measured; groups and rows; dot decimal), `HudTextTests` (header, quality level and frame target, sections in order, CSV recording state; Frame group: red over the target, `-` for NaN, GC allocation red; Frame CSV columns, no allocation), `UrpPassTimingsTests` (NaN before any frame, no allocation; two instances, disposing one keeps the other; URP passes section columns, text, no allocation) |
-| `GaiaGames.Diagnostics.Tests.PlayMode` (Play Mode) | `DebugHudTests` (samples frames; label attached by the Panel Renderer, whether the panel loads before or after the HUD; attached again after disable and enable; `Visible` hides the label; a registered section is sampled every frame and shown after the built-in groups, and is gone after `Unregister`; CSV written by `StopRecording` with the section's column, and when the HUD is disabled while recording; a section registered during a recording joins the next one; a section unregistered during a recording leaves its column empty; `Tick` while recording with a section does not allocate), `GpuMarkerProbeTests` (a camera rendering a cube: the probe finds Render markers with GPU time) |
+| `GaiaGames.Diagnostics.Tests.PlayMode` (Play Mode) | `DebugHudTests` (samples frames; label attached by the Panel Renderer, whether the panel loads before or after the HUD; attached again after disable and enable, panel off while disabled; `Visible` hides the label and turns the panel off, showing it again attaches the label; hidden, the HUD sleeps (sampler and URP recorders released, sections deactivated and not sampled, history restarted when shown); recording while hidden measures without the panel, then sleeps; a section registered while asleep is activated when shown, `Unregister` deactivates it; `Tick` does not allocate while asleep; a registered section is sampled every frame and shown after the built-in groups, and is gone after `Unregister`; CSV written by `StopRecording` with the section's column, and when the HUD is disabled while recording; a section registered during a recording joins the next one; a section unregistered during a recording leaves its column empty; `Tick` while recording with a section does not allocate), `GpuMarkerProbeTests` (a camera rendering a cube: the probe finds Render markers with GPU time) |
 
 - Allocation tests need `using UnityEngine.TestTools.Constraints;` and the alias `using Is = UnityEngine.TestTools.Constraints.Is;` (Test Framework 1.8).
 - GPU tests need a graphics device: never run the tests with `-nographics`.

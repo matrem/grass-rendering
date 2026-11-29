@@ -86,6 +86,7 @@ namespace GaiaGames.Scatter.Rendering.Spike
         private NativeArray<uint> _counterReadback;
         private NativeArray<uint> _counters;
         private bool _readbackPending;
+        private bool _cullTimingEnabled;
         private ScatterSpikeConfig _config;
 
         /// <summary>
@@ -153,17 +154,38 @@ namespace GaiaGames.Scatter.Rendering.Spike
             _counterReadback = new NativeArray<uint>(RegionCount + 1, Allocator.Persistent);
             _counters = new NativeArray<uint>(RegionCount + 1, Allocator.Persistent);
             _onCountersRead = OnCountersRead;
-
-            // Recording on: Unity keeps the marker's GPU time so that CullGpuMs can read it.
-            s_CullSampler.enableRecording = true;
         }
 
         public ScatterSpikeConfig Config => _config;
 
         public SpikeCuller Culler => _culler;
 
-        /// <summary>GPU time of the cull compute (reset, culls, args), a few frames late; NaN while not measured.</summary>
-        public float CullGpuMs => GpuTime.MeasuredOrNaN(s_CullSampler.gpuElapsedTime);
+        /// <summary>
+        /// Measures the GPU time of the cull (<see cref="CullGpuMs"/>). Off by default: the driver turns it on only while
+        /// the HUD shows or records the scatter section, or a benchmark runs, so a hidden HUD costs nothing.
+        /// </summary>
+        public bool CullTimingEnabled
+        {
+            get => _cullTimingEnabled;
+            set
+            {
+                if (value == _cullTimingEnabled)
+                {
+                    return;
+                }
+
+                _cullTimingEnabled = value;
+                // Recording on: Unity starts the marker's CPU and GPU recorders (GPU timestamp queries around the cull)
+                // and keeps their times, so that CullGpuMs can read them. Off: no recorder runs.
+                s_CullSampler.enableRecording = value;
+            }
+        }
+
+        /// <summary>
+        /// GPU time of the cull compute (reset, culls, args), a few frames late; NaN while not measured, or while
+        /// <see cref="CullTimingEnabled"/> is off.
+        /// </summary>
+        public float CullGpuMs => _cullTimingEnabled ? GpuTime.MeasuredOrNaN(s_CullSampler.gpuElapsedTime) : float.NaN;
 
         /// <summary>CPU time of the last <see cref="Tick"/> (cull recording, and draw submission for the Indirect backend), in milliseconds.</summary>
         public float TickCpuMs { get; private set; }
@@ -356,6 +378,7 @@ namespace GaiaGames.Scatter.Rendering.Spike
         {
             // A pending readback writes into _counterReadback: wait for it before releasing the array.
             AsyncGPUReadback.WaitAllRequests();
+            CullTimingEnabled = false;
             _brg.Dispose();
             _culler.Dispose();
             _blades.Dispose();

@@ -61,6 +61,7 @@ CPU work:
 
 How it is checked:
 - **Unit tests:** every per-frame entry point (`ScatterSystem.Tick`, chunk manager update, cull submission...) has an Edit Mode test wrapping one warmed-up call in `Assert.That(() => ..., Is.Not.AllocatingGCMemory())` (Unity Test Framework). So do the `Sample` and `WriteCsv` methods of every HUD section.
+- **A hidden HUD costs nothing.** Debug measuring (GPU markers, readbacks, debug counters) runs only while its HUD section is active (`HudSection.IsActive`, between `OnActivated` and `OnDeactivated`: the HUD shows or records it) or a tool such as a benchmark asks for it. Tested: a hidden HUD's `Tick` does not allocate, and the measuring of each section is off by default.
 - **HUD and CSV:** "GC Allocated In Frame" (`ProfilerRecorder`, Memory category) is shown in the HUD and logged in the CSV, in red when > 0. The visible HUD builds a few strings at a low rate, so acceptance runs use the CSV logger with the HUD hidden; the CSV logger writes into a preallocated buffer, flushed at the end of the run.
 - Incremental GC stays enabled (Player Settings) as a safety net, not as a solution.
 

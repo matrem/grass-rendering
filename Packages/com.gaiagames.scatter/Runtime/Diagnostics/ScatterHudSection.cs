@@ -9,6 +9,8 @@ namespace GaiaGames.Scatter.Diagnostics
     /// Created by the scatter driver (today <c>ScatterSpike</c>) when it starts, registered with
     /// <see cref="DebugHud.Register"/> and unregistered when it stops. The driver sets <see cref="Timings"/> every frame
     /// and <see cref="StatusText"/> when it changes; the HUD reads them from its own Update (see <see cref="HudSection"/>).
+    /// The driver measures the scatter's GPU times only while <see cref="HudSection.IsActive"/> is true (HUD shown or
+    /// recording), so a hidden HUD costs nothing.
     /// </summary>
     internal sealed class ScatterHudSection : HudSection
     {

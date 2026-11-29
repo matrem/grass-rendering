@@ -123,8 +123,6 @@ namespace GaiaGames.Scatter.Rendering.Spike
         private int _bladeCountStep;
         private SpikeDebugView _debugView;
         private float _nextStatsTime;
-        private UrpPassTimings _passTimings;
-        private UrpPassTimes _passTimes = UrpPassTimes.NotMeasured;
         private ScatterStageTimings _timings = ScatterStageTimings.NotMeasured;
         private ScatterHudSection _hudSection;
 
@@ -135,10 +133,10 @@ namespace GaiaGames.Scatter.Rendering.Spike
         /// <summary>Timings of the last frame: spike CPU and cull GPU times (NaN = not measured).</summary>
         internal ScatterStageTimings Timings => _timings;
 
-        /// <summary>URP pass GPU times of the last frame (NaN = not measured), for the benchmark.</summary>
-        internal UrpPassTimes PassTimes => _passTimes;
-
-        /// <summary>Requests the debug counters readback even when the HUD is hidden (benchmark).</summary>
+        /// <summary>
+        /// Set by the benchmark while it runs: the debug counters are read back and the cull GPU time is measured even
+        /// when the HUD is hidden.
+        /// </summary>
         public bool ForceStatsReadback { get; set; }
 
         private void OnEnable()
@@ -180,7 +178,6 @@ namespace GaiaGames.Scatter.Rendering.Spike
             config.WidenMaxFactor = _widenMaxFactor;
             config.ShadowCasters = _shadowCasters;
             _system = new ScatterSpikeSystem(_resources, config);
-            _passTimings = new UrpPassTimings();
             _hudSection = new ScatterHudSection();
             if (_hud != null)
             {
@@ -195,8 +192,6 @@ namespace GaiaGames.Scatter.Rendering.Spike
         {
             _system?.Dispose();
             _system = null;
-            _passTimings?.Dispose();
-            _passTimings = null;
             Shader.SetGlobalFloat(s_DebugView, 0f);
             if (_hud != null)
             {
@@ -224,11 +219,12 @@ namespace GaiaGames.Scatter.Rendering.Spike
         // Every frame, in LateUpdate: after the camera moved this frame (FlyCamera, benchmark views), before Unity renders.
         // Steps:
         // 1. keys: settings changes go to the system at once (F3 to F12);
-        // 2. decide whether to ask for the debug counters this frame: 4 times per second (StatsRefreshSeconds, not the HUD
+        // 2. measure only when someone reads it: the cull GPU time while the HUD shows or records the scatter section
+        //    (its IsActive) or a benchmark runs; the debug counters 4 times per second (StatsRefreshSeconds, not the HUD
         //    refresh rate), while the HUD is visible or a benchmark forces it;
         // 3. ScatterSpikeSystem.Tick: records and executes the cull for the cull camera; the draws follow when Unity
         //    renders the frame;
-        // 4. timings: CPU time of Tick and GPU time of the cull for the HUD section, URP's pass times for the benchmark
+        // 4. timings: CPU time of Tick and GPU time of the cull, for the HUD section and the benchmark
         //    (GPU times are a few frames late);
         // 5. HUD section: the timings, the quality tier of the current level, and the status text, only when the
         //    counters were asked for and the HUD is visible (allocates a string).
@@ -237,7 +233,8 @@ namespace GaiaGames.Scatter.Rendering.Spike
             // 1. Keys.
             HandleKeys();
 
-            // 2. Debug counters this frame?
+            // 2. What to measure this frame.
+            _system.CullTimingEnabled = _hudSection.IsActive || ForceStatsReadback;
             bool hudVisible = _hud != null && _hud.isActiveAndEnabled && _hud.Visible;
             bool readStats = (hudVisible || ForceStatsReadback) && Time.unscaledTime >= _nextStatsTime;
             if (readStats)
@@ -252,7 +249,6 @@ namespace GaiaGames.Scatter.Rendering.Spike
             _timings = ScatterStageTimings.NotMeasured;
             _timings.CpuMainMs = _system.TickCpuMs;
             _timings.CullGpuMs = _system.Config.ScatterEnabled ? _system.CullGpuMs : float.NaN;
-            _passTimings.Fill(ref _passTimes);
 
             // 5. HUD section. The HUD reads it from its own Update (this frame or the next one, by script order).
             if (_hud != null)

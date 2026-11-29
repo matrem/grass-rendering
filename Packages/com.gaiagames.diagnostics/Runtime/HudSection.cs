@@ -9,11 +9,58 @@ namespace GaiaGames.Diagnostics
     /// <see cref="Sample"/>, then <see cref="WriteCsv"/> while recording; and <see cref="AppendText"/> at the refresh
     /// rate while visible. Sections are shown and recorded in the order they were registered, after the HUD's own
     /// groups (Frame, URP passes).
+    /// A hidden HUD costs nothing: it measures only while it is shown or recording. <see cref="OnActivated"/> and
+    /// <see cref="OnDeactivated"/> mark that period; the section, and its owner through <see cref="IsActive"/>,
+    /// measure only between them (GPU markers, readbacks). Outside it the HUD calls no other method.
     /// Values set by the owner in its own <c>Update</c> or <c>LateUpdate</c> may be those of this frame or of the
     /// previous one, depending on the script order: fine for values that are already a few frames late (GPU times).
     /// </summary>
     public abstract class HudSection
     {
+        /// <summary>
+        /// True between <see cref="OnActivated"/> and <see cref="OnDeactivated"/>: the HUD shows or records this
+        /// section. The owner reads it every frame to measure only while it is true.
+        /// </summary>
+        public bool IsActive { get; private set; }
+
+        /// <summary>
+        /// When the HUD starts measuring this section: it is shown or a recording starts, or the section is registered
+        /// while the HUD measures. Start what the section measures itself. May allocate (not every frame).
+        /// </summary>
+        public virtual void OnActivated()
+        {
+        }
+
+        /// <summary>
+        /// When the HUD stops measuring this section: hidden and not recording, disabled, or the section unregistered.
+        /// Stop what <see cref="OnActivated"/> started.
+        /// </summary>
+        public virtual void OnDeactivated()
+        {
+        }
+
+        /// <summary>
+        /// Called by the HUD only: sets <see cref="IsActive"/> and calls <see cref="OnActivated"/> or
+        /// <see cref="OnDeactivated"/> when the state changes.
+        /// </summary>
+        internal void SetActive(bool active)
+        {
+            if (active == IsActive)
+            {
+                return;
+            }
+
+            IsActive = active;
+            if (active)
+            {
+                OnActivated();
+            }
+            else
+            {
+                OnDeactivated();
+            }
+        }
+
         /// <summary>
         /// When a CSV recording starts: add this section's columns and keep the indices for <see cref="WriteCsv"/>.
         /// May allocate. A section registered during a recording joins the next recording.
@@ -23,8 +70,8 @@ namespace GaiaGames.Diagnostics
         }
 
         /// <summary>
-        /// Every frame, before the CSV row, whether or not the HUD is visible: read the values this section measures
-        /// itself (most sections get theirs from their owner and leave this empty). Must not allocate.
+        /// Every frame while active, before the CSV row: read the values this section measures itself (most sections
+        /// get theirs from their owner and leave this empty). Must not allocate.
         /// </summary>
         public virtual void Sample()
         {

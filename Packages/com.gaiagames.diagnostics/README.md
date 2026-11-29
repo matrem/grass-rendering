@@ -37,6 +37,7 @@ Other systems add their own values: a **HUD section** is a small class that adds
 ## What the package guarantees
 
 - No managed allocation per frame while sampling and recording. Building the text allocates a little, at the HUD refresh rate, only while the HUD is visible.
+- A hidden HUD that does not record costs nothing: it only checks its keys (panel off, recorders released, sections deactivated).
 - No GPU readback: the GPU times come from Unity's profiler, a few frames late.
 
 ---

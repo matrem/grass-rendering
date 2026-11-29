@@ -17,6 +17,9 @@ namespace GaiaGames.Diagnostics
     /// Other systems add their own values with a <see cref="HudSection"/>, registered with <see cref="Register"/>.
     /// Sampling and recording never allocate; the text is rebuilt at a low rate, only while visible. The label is drawn
     /// by the <see cref="PanelRenderer"/> of the same GameObject.
+    /// A hidden HUD costs nothing: while it is neither visible nor recording it sleeps. It only checks its keys, its
+    /// samplers and recorders are released, its panel is off, and its sections are deactivated
+    /// (<see cref="HudSection.OnDeactivated"/>). The history restarts when it is shown again.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(PanelRenderer))]
@@ -83,10 +86,13 @@ namespace GaiaGames.Diagnostics
         private CsvLogger _csvLogger;
         private string[] _qualityNames;
         private string _header;
+        private bool _enabled;
         private bool _visible;
         private bool _recording;
+        private bool _measuring;
         private float _nextRefreshTime;
 
+        /// <summary>Shows or hides the HUD. Hidden and not recording, the HUD sleeps (see the class summary).</summary>
         public bool Visible
         {
             get => _visible;
@@ -98,21 +104,33 @@ namespace GaiaGames.Diagnostics
                 {
                     _label.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
                 }
+
+                if (_enabled)
+                {
+                    // A disabled PanelRenderer neither updates nor draws its panel: nothing is left of a hidden HUD.
+                    _panelRenderer.enabled = value;
+                }
+
+                UpdateMeasuring();
             }
         }
 
         public bool IsRecording => _recording;
 
+        /// <summary>True while the HUD measures: enabled, and visible or recording. False while it sleeps.</summary>
+        public bool IsMeasuring => _measuring;
+
         /// <summary>Path of the last CSV written by <see cref="StopRecording"/>, or null.</summary>
         public string LastCsvPath { get; private set; }
 
-        /// <summary>Whole-frame values; null while the component is disabled.</summary>
+        /// <summary>Whole-frame values; null while the HUD sleeps or is disabled.</summary>
         internal FrameStatsSampler Sampler => _sampler;
 
         /// <summary>
         /// Adds a section, shown and recorded after the HUD's own groups and the sections registered before it. Call
         /// once, when the system that owns the section starts; registering twice does nothing. A section registered
-        /// during a recording joins the next recording. Works while the HUD is disabled.
+        /// during a recording joins the next recording. Works while the HUD is disabled. The section is activated at
+        /// once if the HUD measures, otherwise when it starts to.
         /// </summary>
         public void Register(HudSection section)
         {
@@ -123,29 +141,36 @@ namespace GaiaGames.Diagnostics
 
             _registeredSections.Add(section);
             RebuildSectionList();
+            section.SetActive(_measuring);
         }
 
-        /// <summary>Removes a section; its CSV columns stay empty until the end of the current recording.</summary>
+        /// <summary>
+        /// Removes a section and deactivates it; its CSV columns stay empty until the end of the current recording.
+        /// </summary>
         public void Unregister(HudSection section)
         {
             if (_registeredSections.Remove(section))
             {
+                section.SetActive(false);
                 _csvSections.Remove(section);
                 RebuildSectionList();
             }
         }
 
         /// <summary>
-        /// Starts a CSV recording: lays out the columns of every section and clears the rows. Allocates (the row buffer
-        /// the first time, the column names): call at the start of a run, not every frame.
+        /// Starts a CSV recording: wakes the HUD if it sleeps, lays out the columns of every section and clears the
+        /// rows. Allocates (the row buffer the first time, the column names): call at the start of a run, not every
+        /// frame. Does nothing while the component is disabled.
         /// </summary>
         public void StartRecording()
         {
-            if (_sampler == null)
+            if (!_enabled)
             {
                 return;
             }
 
+            _recording = true;
+            UpdateMeasuring();
             _csvColumns.Clear();
             _csvSections.Clear();
             for (int i = 0; i < _sections.Count; i++)
@@ -163,11 +188,11 @@ namespace GaiaGames.Diagnostics
             {
                 _csvLogger.SetColumns(names);
             }
-
-            _recording = true;
         }
 
-        /// <summary>Stops recording and writes the CSV under persistentDataPath. Allocates (end of a run).</summary>
+        /// <summary>
+        /// Stops recording and writes the CSV under persistentDataPath; a hidden HUD then sleeps. Allocates (end of a run).
+        /// </summary>
         public void StopRecording()
         {
             if (!_recording)
@@ -180,14 +205,12 @@ namespace GaiaGames.Diagnostics
             LastCsvPath = Path.Combine(Application.persistentDataPath, CsvFolderName, fileName);
             _csvLogger.WriteToFile(LastCsvPath);
             Debug.Log($"Diagnostics CSV written: {LastCsvPath} ({_csvLogger.RowCount} frames, {_csvLogger.DroppedRows} dropped)");
+            UpdateMeasuring();
         }
 
         private void OnEnable()
         {
-            _sampler = new FrameStatsSampler(_historyFrames);
-            _frameSection = new FrameSection(_sampler);
-            _urpPassSection = _urpPassTimings ? new UrpPassSection() : null;
-            RebuildSectionList();
+            _enabled = true;
             _text = new HudText();
             _qualityNames = QualitySettings.names;
             _header = BuildHeader();
@@ -197,28 +220,41 @@ namespace GaiaGames.Diagnostics
             _label.style.display = _visible ? DisplayStyle.Flex : DisplayStyle.None;
 
             // PanelRenderer does not expose its root element: the callback receives it. Invoked at once if the panel is
-            // already loaded, then on every UI reload (UnityConcepts: Panel Renderer).
-            _panelRenderer = GetComponent<PanelRenderer>();
-            _onUIReload ??= OnUIReload;
-            _panelRenderer.RegisterUIReloadCallback(_onUIReload);
+            // already loaded, then on every UI reload (UnityConcepts: Panel Renderer). Registered once and kept while the
+            // HUD is disabled, like its label: turning the panel off and on keeps the root and its label.
+            if (_onUIReload == null)
+            {
+                _panelRenderer = GetComponent<PanelRenderer>();
+                _onUIReload = OnUIReload;
+                _panelRenderer.RegisterUIReloadCallback(_onUIReload);
+            }
+
+            _panelRenderer.enabled = _visible;
+            UpdateMeasuring();
         }
 
         private void OnDisable()
         {
             StopRecording();
+            _enabled = false;
+            UpdateMeasuring();
             if (_panelRenderer != null)
+            {
+                _panelRenderer.enabled = false;
+            }
+
+            // The label stays in the panel (turning the panel on again keeps its root but does not call the reload
+            // callback): hidden here, shown again by OnEnable.
+            _label.style.display = DisplayStyle.None;
+            _csvSections.Clear();
+        }
+
+        private void OnDestroy()
+        {
+            if (_panelRenderer != null && _onUIReload != null)
             {
                 _panelRenderer.UnregisterUIReloadCallback(_onUIReload);
             }
-
-            _label.RemoveFromHierarchy();
-            _urpPassSection?.Dispose();
-            _urpPassSection = null;
-            _frameSection = null;
-            _sampler?.Dispose();
-            _sampler = null;
-            _csvSections.Clear();
-            RebuildSectionList();
         }
 
         private void Update()
@@ -228,7 +264,8 @@ namespace GaiaGames.Diagnostics
 
         /// <summary>
         /// One frame of the HUD, called from <c>Update</c> (and by the tests). Steps:
-        /// 1. keys: F1 shows or hides the HUD, F2 starts or stops recording (writes the CSV on stop);
+        /// 1. keys: F1 shows or hides the HUD, F2 starts or stops recording (writes the CSV on stop); then, while the
+        ///    HUD sleeps (hidden and not recording), stop here: nothing else runs;
         /// 2. sample the whole-frame values (FrameStatsSampler);
         /// 3. let every section sample what it measures itself (URP passes);
         /// 4. while recording, add one CSV row: every section of the recording sets its cells;
@@ -238,8 +275,12 @@ namespace GaiaGames.Diagnostics
         /// </summary>
         internal void Tick()
         {
-            // 1. Keys.
+            // 1. Keys, then sleep while hidden and not recording.
             HandleKeys();
+            if (!_measuring)
+            {
+                return;
+            }
 
             // 2. Whole-frame values.
             _sampler.Sample();
@@ -269,6 +310,48 @@ namespace GaiaGames.Diagnostics
                 _nextRefreshTime = Time.unscaledTime + 1f / _refreshRateHz;
                 RefreshText();
             }
+        }
+
+        /// <summary>
+        /// Wakes the HUD (enabled, and visible or recording) or puts it to sleep, when that state changes. Waking
+        /// creates the frame sampler and the built-in sections (with their recorders) and activates every section;
+        /// sleeping deactivates them and releases the recorders. Allocates when it wakes: on a key press or a call,
+        /// never every frame.
+        /// </summary>
+        private void UpdateMeasuring()
+        {
+            bool measure = _enabled && (_visible || _recording);
+            if (measure == _measuring)
+            {
+                return;
+            }
+
+            _measuring = measure;
+            if (measure)
+            {
+                _sampler = new FrameStatsSampler(_historyFrames);
+                _frameSection = new FrameSection(_sampler);
+                _urpPassSection = _urpPassTimings ? new UrpPassSection() : null;
+                RebuildSectionList();
+                for (int i = 0; i < _sections.Count; i++)
+                {
+                    _sections[i].SetActive(true);
+                }
+
+                return;
+            }
+
+            for (int i = 0; i < _sections.Count; i++)
+            {
+                _sections[i].SetActive(false);
+            }
+
+            _urpPassSection?.Dispose();
+            _urpPassSection = null;
+            _frameSection = null;
+            _sampler?.Dispose();
+            _sampler = null;
+            RebuildSectionList();
         }
 
         private void RebuildSectionList()

@@ -55,7 +55,7 @@ How to read the values:
 - **The values are not per frame.** Times are averaged over the history, the text changes at the [refresh rate](#add-it-to-a-scene), and the CPU and GPU times arrive a few frames late. Use the Unity Profiler to look at one frame.
 - **In the Editor, the frame includes the Editor's own work** (Scene view, Inspector). Real numbers come from a development player.
 - **The URP pass times include everything the pass draws.** For example, the colour pass time covers the terrain, the props and the scatter together, not the scatter alone. To see one system's cost, compare the pass time with that system turned off, or read the system's own section (the scatter shows its cull and generation times).
-- **The HUD costs a little.** Hide it (F1) when you measure by eye.
+- **A hidden HUD costs nothing.** Hidden (F1) and not recording, the HUD sleeps: it only checks its keys, its panel is off, its recorders are released, and the sections stop measuring. When it is shown again, the average and percentiles restart and the GPU times come back after about four frames. Shown, the HUD costs a little: hide it when you measure by eye. Recording while hidden measures without drawing the HUD.
 
 ## Record a CSV
 
@@ -101,14 +101,16 @@ public sealed class EnemyManager : MonoBehaviour
 
     private void OnEnable() { if (_hud != null) _hud.Register(_section); }
     private void OnDisable() { if (_hud != null) _hud.Unregister(_section); }
-    private void LateUpdate() { _section.ActiveCount = CountActiveEnemies(); }
+    // Measure only while the HUD shows or records the section: a hidden HUD costs nothing.
+    private void LateUpdate() { if (_section.IsActive) _section.ActiveCount = CountActiveEnemies(); }
 }
 ```
 
 | Method | When the HUD calls it | Rule |
 |---|---|---|
 | `AddCsvColumns(CsvColumns)` | When a recording starts | Add the columns (unique names, camelCase with the unit: `cullGpuMs`), keep the indices |
-| `Sample()` | Every frame, visible or not | Optional: read what the section measures itself. Must not allocate |
+| `OnActivated()`, `OnDeactivated()` | When the HUD starts and stops measuring the section: shown or recording, then neither; also on `Register` and `Unregister` | Optional: start and stop what the section measures itself (GPU markers, readbacks). Between the two, `IsActive` is true: an owner that measures for the section checks it every frame and measures only while it is true. A hidden HUD then costs nothing |
+| `Sample()` | Every frame while active | Optional: read what the section measures itself. Must not allocate |
 | `WriteCsv(CsvRow)` | Every frame while recording | Set your cells with `row.Set(index, value)`; NaN writes an empty cell. Must not allocate. A GPU time read from Unity goes through `GpuTime.MeasuredOrNaN`: Unity reports 0 when it has no result |
 | `AppendText(HudTextWriter)` | At the refresh rate, while visible | Start with `BeginGroup(title)`, one `BeginRow()` per line |
 
@@ -131,7 +133,7 @@ Your values may be those of this frame or of the previous one, depending on whet
 |---|---|
 | `DebugHud.Visible`, `StartRecording`, `StopRecording`, `IsRecording`, `LastCsvPath` | Control the HUD from code (for example: hide it during a benchmark) |
 | `FrameStatsSampler`, `FrameStats`, `FrameTimeHistory` | Measure frames without the HUD (a benchmark): call `Sample()` once per frame, read `Latest` and the average, percentile and worst of the history |
-| `UrpPassTimings`, `UrpPassTimes` | GPU times of URP's passes from your own code: create it at startup, `Fill(ref times)` once per frame, `Dispose()` at the end. Several can exist at once |
+| `UrpPassTimings`, `UrpPassTimes` | GPU times of URP's passes from your own code: create it when you start measuring (it starts URP's recorders), `Fill(ref times)` once per frame, `Dispose()` when you stop. Several can exist at once |
 | `CsvLogger` | Record your own per-frame CSV: rows of numbers in a buffer allocated at startup, written at the end |
 | `GpuMarkerProbe` | Lists which GPU timings the running build can measure. Run it again after a Unity or URP upgrade, to check that `UrpPassTimings` still finds its markers |
 

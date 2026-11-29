@@ -134,6 +134,8 @@ namespace GaiaGames.Scatter.Tests.PlayMode.Rendering.Spike
             camera.targetTexture = _target;
             _sampler = new FrameStatsSampler(MeasureFrames);
             _passTimings = new UrpPassTimings();
+            // No spike here to turn the cull GPU time on (it does while a benchmark runs): the test does it.
+            _system.CullTimingEnabled = true;
             return camera;
         }
 

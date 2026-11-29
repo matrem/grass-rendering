@@ -3,8 +3,8 @@ namespace GaiaGames.Diagnostics
     /// <summary>
     /// The HUD's "Frame" group and the first CSV columns: frame number, frame time, CPU (main and render thread), GPU,
     /// GC allocated in frame; FPS, average, 99th percentile and worst frame over the history in the text.
-    /// Created by <see cref="DebugHud"/> in <c>OnEnable</c> over its <see cref="FrameStatsSampler"/>, which the HUD
-    /// samples first every frame; always the first section.
+    /// Created by <see cref="DebugHud"/> when it wakes (shown or recording), over its <see cref="FrameStatsSampler"/>,
+    /// which the HUD samples first every frame; dropped when it sleeps. Always the first section.
     /// </summary>
     internal sealed class FrameSection : HudSection
     {

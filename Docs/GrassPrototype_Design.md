@@ -454,7 +454,7 @@ Visual acceptance: no popping when moving (density, LOD, chunk regeneration), no
 Measured with GPU timestamps, ProfilerRecorder/FrameTimingManager, RenderDoc/PIX, scripted camera path, CSV output.
 
 ### 12.1 Debug HUD
-An on-screen panel, toggled at runtime. Values over a quality-tier target are shown in red. The panel, the CSV logger and the frame and URP pass timings are a separate package, `com.gaiagames.diagnostics`, usable without the scatter: its own groups are Frame and URP passes, with the whole-frame target and URP pass limits in its own targets assets. Every other group is a **HUD section** registered by the system that owns the values. The scatter package depends on it and registers one section, with the Scatter timings, Blades, Memory, Streaming and Warnings groups below and the scatter budgets of its quality tier.
+An on-screen panel, toggled at runtime. Values over a quality-tier target are shown in red. The panel, the CSV logger and the frame and URP pass timings are a separate package, `com.gaiagames.diagnostics`, usable without the scatter: its own groups are Frame and URP passes, with the whole-frame target and URP pass limits in its own targets assets. Every other group is a **HUD section** registered by the system that owns the values. The scatter package depends on it and registers one section, with the Scatter timings, Blades, Memory, Streaming and Warnings groups below and the scatter budgets of its quality tier. **A hidden HUD costs nothing:** hidden and not recording, it sleeps, and each section (with its owner) measures only while the HUD shows or records it.
 
 | Group | Values |
 |---|---|
