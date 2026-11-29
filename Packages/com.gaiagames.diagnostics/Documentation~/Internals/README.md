@@ -11,7 +11,7 @@ Contents: [Folders and assemblies](#folders-and-assemblies) · [One frame](#one-
 | Folder | Assembly | Content |
 |---|---|---|
 | `Runtime/` | `GaiaGames.Diagnostics.Runtime` | Everything below, namespace `GaiaGames.Diagnostics`; the HUD prefab, its panel settings and theme |
-| `Editor/` | `GaiaGames.Diagnostics.Editor` | Menu **GameObject > Diagnostics > Debug HUD** (`DiagnosticsMenuItems`) |
+| `Editor/` | `GaiaGames.Diagnostics.Editor` | Menu **GameObject > GaiaGames > Debug HUD** (`DiagnosticsMenuItems`) |
 | `Tests/Editor/` | `GaiaGames.Diagnostics.Tests` | Edit Mode tests |
 | `Tests/Runtime/` | `GaiaGames.Diagnostics.Tests.PlayMode` | Play Mode tests |
 | `Documentation~/` | | This documentation. The `~` suffix: Unity does not import the folder as assets |

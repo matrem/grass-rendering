@@ -70,7 +70,7 @@ An arrow "A → B" means "B references A".
 - **Internals.** Only what a user needs is `public` (components, settings assets, the Manual's API); the rest is `internal`. Both test assemblies see the internals (`Runtime/AssemblyInfo.cs`). The spike code is `public`: the prototype's `Prototype.Editor` assembly builds the spike scene with it.
 - **`SCATTER_INPUT_SYSTEM`** is defined by `GaiaGames.Scatter.Runtime` when `com.unity.inputsystem` is installed (`versionDefines`). The spike then reads its keys with the Input System.
 - **Test assemblies** compile only when the Test Framework enables tests (`defineConstraints: UNITY_INCLUDE_TESTS`), and nothing else can reference them (`autoReferenced: false`).
-- **Namespaces** follow the folders, under the company prefix of every Gaia Games package (CodingRules 1): `GaiaGames.Scatter`, `GaiaGames.Scatter.Diagnostics`, `GaiaGames.Scatter.Rendering`, `GaiaGames.Scatter.Rendering.Spike`, `GaiaGames.Scatter.Editor`. Never `Debug`: it would hide `UnityEngine.Debug`. A file using the debug HUD writes `using GaiaGames.Diagnostics;` next to `using GaiaGames.Scatter.Diagnostics;`.
+- **Namespaces** follow the folders, under the company prefix of every GaiaGames package (CodingRules 1): `GaiaGames.Scatter`, `GaiaGames.Scatter.Diagnostics`, `GaiaGames.Scatter.Rendering`, `GaiaGames.Scatter.Rendering.Spike`, `GaiaGames.Scatter.Editor`. Never `Debug`: it would hide `UnityEngine.Debug`. A file using the debug HUD writes `using GaiaGames.Diagnostics;` next to `using GaiaGames.Scatter.Diagnostics;`.
 
 ## Main classes
 

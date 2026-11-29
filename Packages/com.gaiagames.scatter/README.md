@@ -26,7 +26,7 @@ The package has **no dependency on any terrain code**: a terrain connects throug
 
 ## Quick start
 
-1. **GameObject > Diagnostics > Debug HUD** adds the debug HUD to the open scene ([Diagnostics package](../com.gaiagames.diagnostics/README.md)).
+1. **GameObject > GaiaGames > Debug HUD** adds the debug HUD to the open scene ([Diagnostics package](../com.gaiagames.diagnostics/README.md)).
 2. Give that HUD and your quality tier assets to the scatter driver (today only the test code of the spike scene): the scatter adds its own group to the HUD ([Scatter in the debug HUD](Documentation~/Manual/DebugHud.md)).
 3. Press Play: **F1** shows or hides the HUD, **F2** starts or stops CSV recording.
 

@@ -13,7 +13,7 @@ namespace GaiaGames.Diagnostics
     /// <summary>
     /// On-screen debug HUD: frame times, GC allocation and URP pass GPU times, with the values over the targets of the
     /// current quality level in red, and CSV recording of the same values (one row per frame).
-    /// Add it with GameObject > Diagnostics > Debug HUD; F1 shows or hides it, F2 starts or stops CSV recording.
+    /// Add it with GameObject > GaiaGames > Debug HUD; F1 shows or hides it, F2 starts or stops CSV recording.
     /// Other systems add their own values with a <see cref="HudSection"/>, registered with <see cref="Register"/>.
     /// Sampling and recording never allocate; the text is rebuilt at a low rate, only while visible. The label is drawn
     /// by the <see cref="PanelRenderer"/> of the same GameObject.

@@ -23,7 +23,7 @@ Other systems add their own values: a **HUD section** is a small class that adds
 
 ## Quick start
 
-1. **GameObject > Diagnostics > Debug HUD** adds the HUD to the open scene.
+1. **GameObject > GaiaGames > Debug HUD** adds the HUD to the open scene.
 2. Optional: create one **Diagnostics Targets** asset per class of hardware and fill **Targets Per Level** of the **Debug Hud** component ([Debug HUD: targets](Documentation~/Manual/DebugHud.md#targets)).
 3. Press Play: **F1** shows or hides the HUD, **F2** starts or stops CSV recording.
 

@@ -8,7 +8,7 @@ Contents: [Add it to a scene](#add-it-to-a-scene) · [Targets](#targets) · [Wha
 
 ## Add it to a scene
 
-1. **GameObject > Diagnostics > Debug HUD**. This adds the `DebugHud` prefab: a `DebugHud` component and a **Panel Renderer** that draws its text.
+1. **GameObject > GaiaGames > Debug HUD**. This adds the `DebugHud` prefab: a `DebugHud` component and a **Panel Renderer** that draws its text.
 2. Optional: set the targets ([Targets](#targets)).
 3. Press Play.
 

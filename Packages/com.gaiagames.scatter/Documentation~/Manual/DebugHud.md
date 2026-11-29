@@ -6,7 +6,7 @@ The debug HUD comes from the **Diagnostics** package (`com.gaiagames.diagnostics
 
 ## Connect the scatter to the HUD
 
-1. Add the HUD: **GameObject > Diagnostics > Debug HUD**.
+1. Add the HUD: **GameObject > GaiaGames > Debug HUD**.
 2. On the scatter driver, assign:
    - **Hud**: the Debug Hud of the scene. Empty: the scatter shows nothing;
    - **Quality Per Level**: one quality tier asset per Unity quality level, in the order of **Project Settings > Quality** ([Quality tiers](QualityTiers.md)). The budgets of the current tier are shown in red. Levels past the end of the list use the last asset.

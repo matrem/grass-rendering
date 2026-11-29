@@ -11,7 +11,8 @@ namespace GaiaGames.Diagnostics.Editor
         private const string DebugHudPrefabPath = "Packages/com.gaiagames.diagnostics/Runtime/DebugHud.prefab";
 
         /// <summary>Adds the debug HUD prefab to the open scene, under the selected object if any.</summary>
-        [MenuItem("GameObject/Diagnostics/Debug HUD", false, 10)]
+        // One company submenu for every GaiaGames package; a package submenu only once it has several entries (CodingRules 1).
+        [MenuItem("GameObject/GaiaGames/Debug HUD", false, 10)]
         public static void CreateDebugHud(MenuCommand command)
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(DebugHudPrefabPath);
