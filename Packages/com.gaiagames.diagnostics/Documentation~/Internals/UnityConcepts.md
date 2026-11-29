@@ -1,0 +1,49 @@
+# Unity concepts used by the package
+
+Part of the [package internals](README.md).
+
+The Unity APIs the package relies on that are not obvious at first sight: what each does, how the package uses it, and its pitfalls. Code comments point here with `UnityConcepts: <entry>`. Unity version: 6000.6, URP and Core RP 17.6.
+
+Contents: [Profiling markers](#profiling-markers) · [Profiler recorders](#profiler-recorders) · [Frame timing](#frame-timing) · [Panel Renderer](#panel-renderer)
+
+---
+
+## Profiling markers
+
+Names around CPU code or GPU commands, shown in the Profiler, the Frame Debugger and GPU tools, and readable as times.
+
+- **`ProfilingSampler`** (Core RP, `UnityEngine.Rendering`): a named marker that also works inside command buffers. URP wraps each of its passes in one. Its constructor allocates: create it once.
+- **Reading the times.** Set `sampler.enableRecording = true` once: Unity then creates the recorders of the marker (CPU and GPU) and starts them. `sampler.gpuElapsedTime` and `cpuElapsedTime` return the last measured times in milliseconds, **a few frames late** (the GPU result arrives later). 0 means not measured yet. Do not use `gpuSampleCount`: it throws while the recorder is empty (Core RP 17.6).
+- **Sharing a marker.** A `ProfilingSampler` created with the same name as one of URP's markers reads URP's times: that is how `UrpPassTimings` measures URP's passes. Each `ProfilingSampler` object starts and stops its own recorders, and Core RP 17.6 marks them as shared between samplers of the same marker without documenting what stopping one does to the others. So `UrpPassTimings` keeps one static set of samplers for all its instances.
+- **Where times exist.** Markers exist in the Editor and in development players, not in release players. In players, only some markers have a GPU time (the camera, the main light shadows, SSAO; not the Render Graph pass markers): `GpuMarkerProbe` lists them.
+
+Used by: `UrpPassTimings`.
+
+## Profiler recorders
+
+`Unity.Profiling.ProfilerRecorder` reads a profiler counter or marker from code.
+
+- `ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame")` reads the managed bytes allocated in the last frame (`LastValue`). Not available in release players.
+- Created with `ProfilerRecorderOptions.GpuRecorder` on a marker handle, it reads the marker's GPU time. `ProfilerRecorderHandle.GetAvailable` lists every marker: `GpuMarkerProbe` uses both to find which markers have a GPU time.
+- A recorder must be disposed.
+
+Used by: `FrameStatsSampler`, `GpuMarkerProbe`.
+
+## Frame timing
+
+`FrameTimingManager` gives the CPU and GPU time of whole frames.
+
+- Call `FrameTimingManager.CaptureFrameTimings()` once per frame, then `GetLatestTimings(1, array)`: it returns the newest finished frame, **a few frames old** (the GPU time is known only when the GPU has finished).
+- `cpuFrameTime` (whole CPU frame), `cpuMainThreadFrameTime`, `cpuRenderThreadFrameTime` (the two threads run in parallel), `gpuFrameTime`.
+- Players need **Player Settings > Frame Timing Stats**. When not available, the package shows NaN ("-").
+
+Used by: `FrameStatsSampler`.
+
+## Panel Renderer
+
+`PanelRenderer` is the Unity 6000.6 UI Toolkit component that draws a UI panel (it replaces UI Document).
+
+- It does not expose its root element. `RegisterUIReloadCallback(callback)` gives it: Unity calls the callback at once if the panel is already loaded, then after every UI reload. A reload can rebuild the root, so elements are attached again there.
+- Text uses UI Toolkit rich text tags (`<color=#FF5050>`).
+
+Used by: `DebugHud`.

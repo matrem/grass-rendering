@@ -1,5 +1,6 @@
 using System.Collections;
 using NUnit.Framework;
+using GaiaGames.Diagnostics;
 using Scatter.Diagnostics;
 using Scatter.Rendering.Spike;
 using UnityEngine;
@@ -143,8 +144,9 @@ namespace Scatter.Tests.PlayMode.Rendering.Spike
                 _sampler.Sample();
                 ScatterStageTimings timings = ScatterStageTimings.NotMeasured;
                 timings.CullGpuMs = _system.Config.ScatterEnabled ? _system.CullGpuMs : float.NaN;
-                _passTimings.Fill(ref timings);
-                runner.Step(_sampler.Latest, timings);
+                UrpPassTimes passTimes = UrpPassTimes.NotMeasured;
+                _passTimings.Fill(ref passTimes);
+                runner.Step(_sampler.Latest, timings, passTimes);
                 _system.Tick(camera, true);
                 yield return null;
             }

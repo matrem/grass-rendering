@@ -24,10 +24,8 @@ namespace Scatter
         [SerializeField, Min(1), Tooltip("Maximum number of chunk generations dispatched per frame (design 5.1).")]
         private int _generationBudgetChunksPerFrame = 4;
 
-        [Header("Targets (design 12), shown in red in the HUD when exceeded")]
-        [SerializeField, Min(1f), Tooltip("Whole-frame time target, 99th percentile, in milliseconds.")]
-        private float _frameTimeTargetMs = 16.7f;
-
+        // The whole-frame target is not a scatter setting: it is in the diagnostics package's DiagnosticsTargets.
+        [Header("Budgets (design 12), shown in red in the HUD's Scatter group when exceeded")]
         [SerializeField, Min(0.1f), Tooltip("Scatter GPU time budget (generation + cull + all passes), in milliseconds.")]
         private float _scatterGpuBudgetMs = 2.5f;
 
@@ -40,7 +38,6 @@ namespace Scatter
         public float DensityMultiplier => _densityMultiplier;
         public ScatterShadowMode MaxShadowMode => _maxShadowMode;
         public int GenerationBudgetChunksPerFrame => _generationBudgetChunksPerFrame;
-        public float FrameTimeTargetMs => _frameTimeTargetMs;
         public float ScatterGpuBudgetMs => _scatterGpuBudgetMs;
         public float GenerationGpuBudgetMs => _generationGpuBudgetMs;
         public float ScatterCpuMainBudgetMs => _scatterCpuMainBudgetMs;

@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 using System.IO;
-using Scatter.Diagnostics;
+using GaiaGames.Diagnostics;
 using UnityEngine;
 #if SCATTER_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -45,7 +45,7 @@ namespace Scatter.Rendering.Spike
         private ScatterSpike _spike;
 
         [SerializeField, Tooltip("Debug HUD, hidden during the run (optional).")]
-        private ScatterDebugHud _hud;
+        private DebugHud _hud;
 
         [Header("Views")]
         [SerializeField, Tooltip("Camera positions of the views (meters).")]
@@ -232,9 +232,9 @@ namespace Scatter.Rendering.Spike
                 return;
             }
 
-            // 3. Measure. _spike.Timings are those of the previous frame: ScatterSpike updates them after this.
+            // 3. Measure. The spike timings are those of the previous frame: ScatterSpike updates them after this.
             _sampler.Sample();
-            _runner.Step(_sampler.Latest, _spike.Timings);
+            _runner.Step(_sampler.Latest, _spike.Timings, _spike.PassTimes);
 
             // 4. End of the run.
             if (_runner.IsDone)

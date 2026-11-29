@@ -3,6 +3,7 @@
   "rootNamespace": "Scatter.Tests",
   "references": [
     "Scatter.Runtime",
+    "GaiaGames.Diagnostics.Runtime",
     "Unity.RenderPipelines.Universal.Runtime",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"

@@ -9,8 +9,8 @@ Contents: [1. Structure](#1-structure) · [2. Naming and readability](#2-naming-
 
 ## 1. Structure
 
-- **The package is the product.** Scatter code lives in `Packages/com.gaiagames.scatter` and never references `Assets` or terrain code. Prototype-only code (mock terrain, player, test scenes) lives in `Assets`.
-- **Namespaces follow folders:** `Scatter.Chunks`, `Scatter.Rendering`, `Scatter.Ground`, `Scatter.Diagnostics`... inside the assemblies of Phase 0 (`Scatter.Runtime`, `Scatter.Editor`, `Scatter.Tests`, `Scatter.Tests.PlayMode`, `Prototype`, `Prototype.Editor`). Never name a namespace `Debug`: it would hide `UnityEngine.Debug`.
+- **The packages are the product.** Scatter code lives in `Packages/com.gaiagames.scatter`, the debug HUD and the measuring tools in `Packages/com.gaiagames.diagnostics`. Neither references `Assets` or terrain code. The scatter depends on diagnostics, never the reverse: the diagnostics package knows nothing of the scatter, which adds its values through a HUD section (design 12.1). Prototype-only code (mock terrain, player, test scenes) lives in `Assets`.
+- **Namespaces follow folders:** `Scatter.Chunks`, `Scatter.Rendering`, `Scatter.Ground`, `Scatter.Diagnostics`... inside the assemblies of Phase 0 (`Scatter.Runtime`, `Scatter.Editor`, `Scatter.Tests`, `Scatter.Tests.PlayMode`, `Prototype`, `Prototype.Editor`). The diagnostics package uses `GaiaGames.Diagnostics` (assemblies `GaiaGames.Diagnostics.Runtime`, `.Editor`, `.Tests`, `.Tests.PlayMode`): a bare `Diagnostics` would clash with `System.Diagnostics`. Never name a namespace `Debug`: it would hide `UnityEngine.Debug`.
 - **One type per file**, file name = type name.
 - **Thin MonoBehaviours.** A MonoBehaviour holds references and settings, and forwards to plain C# classes that do the work. Plain classes are testable in Edit Mode without a scene.
 - **One driver per frame.** A single `ScatterSystem` runs the per-frame work in a fixed order (CPU chunk update, uploads, cull dispatch, draw submission). No `Update()` scattered over many components.
@@ -59,7 +59,7 @@ CPU work:
 - Each CPU stage is wrapped in a `static readonly ProfilerMarker` (`using (s_Marker.Auto())`), named like the HUD timing rows.
 
 How it is checked:
-- **Unit tests:** every per-frame entry point (`ScatterSystem.Tick`, chunk manager update, cull submission...) has an Edit Mode test wrapping one warmed-up call in `Assert.That(() => ..., Is.Not.AllocatingGCMemory())` (Unity Test Framework).
+- **Unit tests:** every per-frame entry point (`ScatterSystem.Tick`, chunk manager update, cull submission...) has an Edit Mode test wrapping one warmed-up call in `Assert.That(() => ..., Is.Not.AllocatingGCMemory())` (Unity Test Framework). So do the `Sample` and `WriteCsv` methods of every HUD section.
 - **HUD and CSV:** "GC Allocated In Frame" (`ProfilerRecorder`, Memory category) is shown in the HUD and logged in the CSV, in red when > 0. The visible HUD builds a few strings at a low rate, so acceptance runs use the CSV logger with the HUD hidden; the CSV logger writes into a preallocated buffer, flushed at the end of the run.
 - Incremental GC stays enabled (Player Settings) as a safety net, not as a solution.
 
@@ -97,7 +97,7 @@ How it is checked:
 | What is built and why | Design document |
 | The prototype repository (scenes, mock terrain, builds, measurements) | `Docs/ProjectGuide.md` |
 
-A Manual page never links into Internals: if a user needs an internal to use the package, the usage is wrong. `Documentation~` ends with `~`, so Unity does not import it as assets, but it travels with the package.
+Each package (scatter, diagnostics) has its own `README.md`, `Documentation~/Manual` and `Documentation~/Internals`; a page may link to the other package's page of the same kind. A Manual page never links into Internals: if a user needs an internal to use the package, the usage is wrong. `Documentation~` ends with `~`, so Unity does not import it as assets, but it travels with the package.
 
 **In the code.**
 - **Every class and struct** has a `///` summary: its role, who creates and owns it, its lifetime (created at startup, per settings change...), and when it runs (every frame from `Tick`, from a Unity callback...). `public` summaries are written for the user; `internal` ones for the maintainer.

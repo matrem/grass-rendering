@@ -78,7 +78,8 @@ Terms are grouped by theme. The section in brackets gives the details.
 | **Record** (GPU commands) | Adding a GPU command (compute dispatch, buffer clear, profiler marker...) to a command buffer. Recording does no GPU work: the commands run later, when the command buffer is executed. Methods that record take the command buffer and are named `Record...`. Not to be confused with CSV recording of frame values (12.1). (6.2) |
 | **Interaction texture** | Top-down texture around the player storing how blades are pushed and flattened. (8.4) |
 | **Quality tier** | Set of settings (density, ranges, shadows) per GPU class: RTX 3060 Ti, RTX 5070 Ti. (1, 12) |
-| **Debug HUD** | On-screen panel of timings, blade counts, memory, streaming state and warnings, with debug views and controls. (12.1, 12.2) |
+| **Debug HUD** | On-screen panel of timings, blade counts, memory, streaming state and warnings, with debug views and controls. The panel itself is the diagnostics package; the scatter adds its values through a HUD section. (12.1, 12.2) |
+| **HUD section** | One group of values in the debug HUD and its columns in the CSV, added by the system that owns the values (the scatter has one). (12.1) |
 
 Sizes (32 m, 8 m, ring distances) are tunable settings; the values above are starting points.
 
@@ -453,12 +454,13 @@ Visual acceptance: no popping when moving (density, LOD, chunk regeneration), no
 Measured with GPU timestamps, ProfilerRecorder/FrameTimingManager, RenderDoc/PIX, scripted camera path, CSV output.
 
 ### 12.1 Debug HUD
-An on-screen panel, part of the package, toggled at runtime. Values over a quality-tier target are shown in red.
+An on-screen panel, toggled at runtime. Values over a quality-tier target are shown in red. The panel, the CSV logger and the frame and URP pass timings are a separate package, `com.gaiagames.diagnostics`, usable without the scatter: its own groups are Frame and URP passes, with the whole-frame target and URP pass limits in its own targets assets. Every other group is a **HUD section** registered by the system that owns the values. The scatter package depends on it and registers one section, with the Scatter timings, Blades, Memory, Streaming and Warnings groups below and the scatter budgets of its quality tier.
 
 | Group | Values |
 |---|---|
-| Frame | FPS, CPU (main and render thread) and GPU frame time (`FrameTimingManager`), 99th percentile and worst frame over the last seconds, GC allocated in frame (`ProfilerRecorder`) |
-| Scatter timings | CPU main-thread time; GPU time per stage: generation, cull, depth, colour, shadows, motion vectors (`ProfilingSampler` GPU timings) |
+| Frame (diagnostics) | FPS, CPU (main and render thread) and GPU frame time (`FrameTimingManager`), 99th percentile and worst frame over the last seconds, GC allocated in frame (`ProfilerRecorder`) |
+| URP passes (diagnostics) | GPU time of URP's camera, shadows, SSAO, depth, colour and motion vectors passes: whole passes, scatter and everything else (`ProfilingSampler` GPU timings) |
+| Scatter timings | CPU main-thread time; GPU time of the scatter's own passes: generation, cull (`ProfilingSampler` GPU timings) |
 | Blades | Per layer: stored blades, visible blades per mesh LOD, visible clusters, draw count |
 | Memory | Per layer arena use per block class (used / total); visible list fill per region; total scatter GPU memory |
 | Streaming | Chunks per state (resident, queued, generating, waiting for residency); generations this frame; `Changed` events this second; chunks in the first ring waiting for generation, and for how many frames |
@@ -552,6 +554,7 @@ References without a link are from memory: verify exact titles before quoting th
 | Every layer has mesh LODs, a density curve with widening, and a shadow mode; Blade layers cast from LOD0 only by default; limiting casters to the first cascades is a quality-tier option | Phase 1b: the cost is vertex and triangle work. The density curve halves it, LOD0-only casters cut the shadow pass from 1.7 to 0.25 ms on 0.86M visible blades, widening costs 0.07 ms; an Object layer without limits cost 4 ms. The cascade limit saves 0.12 ms and can drop shadows: kept for lower hardware, tested with the full system. | 6.2, 6.4, 7, 10.1 |
 | Upscaling: URP STP; DLSS not assumed | STP is built into URP. | 8.5 |
 | Debug HUD, views and controls are part of the design | GPU-driven work is invisible without them. | 12.1, 12.2 |
+| Debug HUD in its own package (`com.gaiagames.diagnostics`), extended by HUD sections | Usable by other systems without the scatter; each system adds its own group and CSV columns without the HUD knowing it. Phase 1c. | 12.1 |
 | Shader options: debug views and cheap toggles branch on global values; costly features are local keywords tested with `if (KEYWORD)`, built as variants or dynamic branches per build profile | Keywords multiply the variants of five passes (build time, memory, stripping risk, runtime hitches); a branch keeps the registers of its heavier side. Unity 6000.6 test: an `if (KEYWORD)` keyword works as variants and, with a Shader Build Settings override, as a dynamic branch in the Editor too; an `#ifdef` shader silently keeps its variants under the override; a keyword declared for one stage only does not compile when tested with `if` in the other stage. | 10.2 |
 
 ### 16.2 Open items

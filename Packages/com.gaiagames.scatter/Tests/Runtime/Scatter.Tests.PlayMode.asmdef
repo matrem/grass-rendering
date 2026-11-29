@@ -3,6 +3,7 @@
   "rootNamespace": "Scatter.Tests.PlayMode",
   "references": [
     "Scatter.Runtime",
+    "GaiaGames.Diagnostics.Runtime",
     "UnityEngine.TestRunner"
   ],
   "includePlatforms": [],

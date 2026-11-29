@@ -7,15 +7,17 @@ Prototype of a **GPU-driven procedural scatter system** (grass, flowers, moss, s
 | Engine | Unity 6.6 (6000.6.10f1), URP 17.6, Forward+, Linear colour |
 | Platform | Windows PC, Direct3D 12 (Vulkan checked) |
 | GPUs | Test: RTX 3060 Ti. Target: RTX 5070 Ti |
-| Status | Phase 0 (project setup) done. Phase 1 (spikes) done: BRG confirmed, procedural indexed draws (K = 16) for blades. Phase 1b (cost investigation) done: density falloff with widening and LOD0-only shadow casters put one dense layer (0.9M visible blades) at the RTX 3060 Ti budget. Next: Phase 2 (core pipeline). Details in the [implementation plan](Docs/Implementation/README.md#progress). |
+| Status | Phase 0 (project setup) done. Phase 1 (spikes) done: BRG confirmed, procedural indexed draws (K = 16) for blades. Phase 1b (cost investigation) done: density falloff with widening and LOD0-only shadow casters put one dense layer (0.9M visible blades) at the RTX 3060 Ti budget. Phase 1c (diagnostics package) implemented, waiting for its review: the debug HUD is its own package, extended by HUD sections. Next: Phase 2 (core pipeline). Details in the [implementation plan](Docs/Implementation/README.md#progress). |
 
 ## Which document to read
 
 | I want to... | Read |
 |---|---|
 | Find my way in this repository: scenes, settings, tests, builds | [Docs/ProjectGuide.md](Docs/ProjectGuide.md) |
-| Understand how the scatter package works inside (classes, frame workflow, Unity APIs) | [Package internals](Packages/com.gaiagames.scatter/Documentation~/Internals/README.md) |
+| Understand how the scatter package works inside (classes, frame workflow, Unity APIs) | [Scatter internals](Packages/com.gaiagames.scatter/Documentation~/Internals/README.md) |
+| Understand how the debug HUD works inside, or extend it | [Diagnostics internals](Packages/com.gaiagames.diagnostics/Documentation~/Internals/README.md) |
 | Use the scatter package in another project | [Packages/com.gaiagames.scatter/README.md](Packages/com.gaiagames.scatter/README.md) and its Manual |
+| Use the debug HUD in another project, or add values to it | [Packages/com.gaiagames.diagnostics/README.md](Packages/com.gaiagames.diagnostics/README.md) and its Manual |
 | Understand the target architecture and why | [Docs/GrassPrototype_Design.md](Docs/GrassPrototype_Design.md) (section 2 is the vocabulary) |
 | Know what is done and what comes next | [Docs/Implementation/README.md](Docs/Implementation/README.md) (progress), one file per phase |
 | Write code or documentation in this project | [Docs/CodingRules.md](Docs/CodingRules.md) |
@@ -40,15 +42,16 @@ Prototype of a **GPU-driven procedural scatter system** (grass, flowers, moss, s
 ## Folder map
 
 ```
-Packages/com.gaiagames.scatter/   The scatter system (embedded package, no dependency on Assets)
-  Runtime/                        Runtime code; Diagnostics/ holds the debug HUD and the CSV logger
+Packages/com.gaiagames.diagnostics/  The debug HUD, CSV logger and timings (embedded package, independent of the scatter)
+Packages/com.gaiagames.scatter/   The scatter system (embedded package, no dependency on Assets; depends on diagnostics)
+  Runtime/                        Runtime code; Diagnostics/ holds the scatter's HUD section
   Editor/                         Editor tools
   Shaders/                        Scatter shaders (from Phase 1)
   Tests/                          Edit Mode and Play Mode tests
   Documentation~/                 Package documentation: Manual/ for users, Internals/ for maintainers
 Assets/Prototype/                 Prototype-only code: fly camera, build script (later: mock terrain, player)
 Assets/Scenes/                    Test scenes (Bootstrap, Spike_Draw)
-Assets/Settings/                  URP assets and the ScatterQuality asset of each quality tier
+Assets/Settings/                  URP assets, the ScatterQuality and DiagnosticsTargets assets of each quality tier
 Docs/                             Design, project guide, coding rules, git workflow, measurements
 Docs/Implementation/              Implementation plan: progress and rules, one file per phase
 ```
@@ -63,9 +66,9 @@ Close the Unity Editor first: batch mode cannot open a project that is already o
 
 | Run | `-testPlatform` | What runs | When |
 |---|---|---|---|
-| Edit Mode | `EditMode` | `Scatter.Tests`, in the Editor, without Play mode | On every change (fast) |
-| Play Mode in the Editor | `PlayMode` | `Scatter.Tests.PlayMode`, in the Editor, in Play mode | When code depends on frames (MonoBehaviours, GPU work) |
-| Play Mode in a player | `StandaloneWindows64` | `Scatter.Tests.PlayMode`, in a temporary Windows player that Unity builds, runs and closes | Before closing a phase, and for rendering work: shader variant stripping, frame timing and other player-only behaviour |
+| Edit Mode | `EditMode` | `Scatter.Tests` and `GaiaGames.Diagnostics.Tests`, in the Editor, without Play mode | On every change (fast) |
+| Play Mode in the Editor | `PlayMode` | `Scatter.Tests.PlayMode` and `GaiaGames.Diagnostics.Tests.PlayMode`, in the Editor, in Play mode | When code depends on frames (MonoBehaviours, GPU work) |
+| Play Mode in a player | `StandaloneWindows64` | The same Play Mode tests, in a temporary Windows player that Unity builds, runs and closes | Before closing a phase, and for rendering work: shader variant stripping, frame timing and other player-only behaviour |
 
 ```powershell
 $unity = "<Unity install>\6000.6.10f1\Editor\Unity.exe"

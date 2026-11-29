@@ -2,9 +2,9 @@
 
 Part of the [package internals](README.md).
 
-The Unity APIs the package relies on that are not obvious at first sight: what each does, how the package uses it, and its pitfalls. Code comments point here with `UnityConcepts: <entry>`. Unity version: 6000.6, URP and Core RP 17.6.
+The Unity APIs the package relies on that are not obvious at first sight: what each does, how the package uses it, and its pitfalls. Code comments point here with `UnityConcepts: <entry>`. Unity version: 6000.6, URP and Core RP 17.6. The APIs of the debug HUD (frame timing, profiler recorders, reading URP's markers, Panel Renderer) are in the [diagnostics package's Unity concepts](../../../com.gaiagames.diagnostics/Documentation~/Internals/UnityConcepts.md).
 
-Contents: [Command buffers](#command-buffers) · [Compute shaders](#compute-shaders) · [Graphics buffers](#graphics-buffers) · [Indirect draws](#indirect-draws) · [BatchRendererGroup](#batchrenderergroup) · [Shader globals and material values](#shader-globals-and-material-values) · [Shader keywords](#shader-keywords) · [Profiling markers](#profiling-markers) · [Profiler recorders](#profiler-recorders) · [Frame timing](#frame-timing) · [AsyncGPUReadback](#asyncgpureadback) · [Panel Renderer](#panel-renderer)
+Contents: [Command buffers](#command-buffers) · [Compute shaders](#compute-shaders) · [Graphics buffers](#graphics-buffers) · [Indirect draws](#indirect-draws) · [BatchRendererGroup](#batchrenderergroup) · [Shader globals and material values](#shader-globals-and-material-values) · [Shader keywords](#shader-keywords) · [Profiling markers](#profiling-markers) · [AsyncGPUReadback](#asyncgpureadback)
 
 ---
 
@@ -140,29 +140,11 @@ Names around CPU code or GPU commands, shown in the Profiler, the Frame Debugger
   - It also opens a CPU sample, `Inl_<name>`, around the recording code. That is the CPU cost of recording the commands, not of running them.
   - No allocation: the struct is used directly by the `using` statement, without boxing.
 - **Reading the times.** Set `sampler.enableRecording = true` once. `sampler.gpuElapsedTime` and `cpuElapsedTime` then return the last measured times in milliseconds, **a few frames late** (the GPU result arrives later). 0 means not measured yet. Do not use `gpuSampleCount`: it throws while the recorder is empty (Core RP 17.6).
-- **Sharing a marker.** A `ProfilingSampler` created with the same name as one of URP's markers reads URP's times: that is how `UrpPassTimings` measures URP's passes.
-- **Where times exist.** Markers exist in the Editor and in development players, not in release players. In players, only some markers have a GPU time (the camera, the main light shadows, SSAO; not the Render Graph pass markers): `GpuMarkerProbe` lists them.
+- **Sharing a marker.** A `ProfilingSampler` created with the same name as one of URP's markers reads URP's times: that is how the diagnostics package's `UrpPassTimings` measures URP's passes.
+- **Where times exist.** Markers exist in the Editor and in development players, not in release players. Our own scopes (`Scatter Cull`) have a GPU time in both; of URP's markers, players time only some (the diagnostics package's `GpuMarkerProbe` lists them).
 - **Pitfall.** The Core RP source warns against using `ProfilingScope` inside a **named** command buffer: Unity adds its own marker for the buffer's name, and the markers can end up mismatched. The spike's buffer is named (`Scatter Spike`). If "Scatter Cull" looks misplaced or doubled in the Frame Debugger, or its time looks wrong, check this first.
 
-Used by: `ScatterSpikeSystem` (`Scatter Cull` around the cull dispatches), `UrpPassTimings`.
-
-## Profiler recorders
-
-`Unity.Profiling.ProfilerRecorder` reads a profiler counter or marker from code.
-
-- `ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame")` reads the managed bytes allocated in the last frame (`LastValue`). Not available in release players.
-- Created with `ProfilerRecorderOptions.GpuRecorder` on a marker handle, it reads the marker's GPU time. `ProfilerRecorderHandle.GetAvailable` lists every marker: `GpuMarkerProbe` uses both to find which markers have a GPU time.
-- A recorder must be disposed.
-
-## Frame timing
-
-`FrameTimingManager` gives the CPU and GPU time of whole frames.
-
-- Call `FrameTimingManager.CaptureFrameTimings()` once per frame, then `GetLatestTimings(1, array)`: it returns the newest finished frame, **a few frames old** (the GPU time is known only when the GPU has finished).
-- `cpuFrameTime` (whole CPU frame), `cpuMainThreadFrameTime`, `cpuRenderThreadFrameTime` (the two threads run in parallel), `gpuFrameTime`.
-- Players need **Player Settings > Frame Timing Stats**. When not available, the package shows NaN ("-").
-
-Used by: `FrameStatsSampler`.
+Used by: `ScatterSpikeSystem` (`Scatter Cull` around the cull dispatches, and its GPU time for the HUD).
 
 ## AsyncGPUReadback
 
@@ -175,11 +157,3 @@ Used by: `FrameStatsSampler`.
 
 Used by: `ScatterSpikeSystem` (region and overflow counters).
 
-## Panel Renderer
-
-`PanelRenderer` is the Unity 6000.6 UI Toolkit component that draws a UI panel (it replaces UI Document).
-
-- It does not expose its root element. `RegisterUIReloadCallback(callback)` gives it: Unity calls the callback at once if the panel is already loaded, then after every UI reload. A reload can rebuild the root, so elements are attached again there.
-- Text uses UI Toolkit rich text tags (`<color=#FF5050>`).
-
-Used by: `ScatterDebugHud`.

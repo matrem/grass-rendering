@@ -1,10 +1,20 @@
 {
   "dependencies": {
+    "com.gaiagames.diagnostics": {
+      "version": "file:com.gaiagames.diagnostics",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.render-pipelines.universal": "17.6.0",
+        "com.unity.modules.uielements": "1.0.0"
+      }
+    },
     "com.gaiagames.scatter": {
       "version": "file:com.gaiagames.scatter",
       "depth": 0,
       "source": "embedded",
       "dependencies": {
+        "com.gaiagames.diagnostics": "0.1.0",
         "com.unity.render-pipelines.universal": "17.6.0",
         "com.unity.modules.uielements": "1.0.0"
       }

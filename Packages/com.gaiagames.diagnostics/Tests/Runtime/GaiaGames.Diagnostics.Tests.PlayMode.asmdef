@@ -1,0 +1,21 @@
+{
+  "name": "GaiaGames.Diagnostics.Tests.PlayMode",
+  "rootNamespace": "GaiaGames.Diagnostics.Tests.PlayMode",
+  "references": [
+    "GaiaGames.Diagnostics.Runtime",
+    "UnityEngine.TestRunner"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

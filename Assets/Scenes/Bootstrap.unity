@@ -389,20 +389,20 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3295150811154412534, guid: 664b32427d1928e41aaeb95318ebc346, type: 3}
-      propertyPath: _qualityPerLevel.Array.size
+      propertyPath: _targetsPerLevel.Array.size
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 3295150811154412534, guid: 664b32427d1928e41aaeb95318ebc346, type: 3}
-      propertyPath: '_qualityPerLevel.Array.data[0]'
+      propertyPath: '_targetsPerLevel.Array.data[0]'
       value: 
-      objectReference: {fileID: 11400000, guid: 17e3cd2d55bdefa4cbaeb9cd179dad55, type: 2}
+      objectReference: {fileID: 11400000, guid: 62a73a133ee149fab96a771a39fd1845, type: 2}
     - target: {fileID: 3295150811154412534, guid: 664b32427d1928e41aaeb95318ebc346, type: 3}
-      propertyPath: '_qualityPerLevel.Array.data[1]'
+      propertyPath: '_targetsPerLevel.Array.data[1]'
       value: 
-      objectReference: {fileID: 11400000, guid: 36a028db9f45aca449f6636b22fe6112, type: 2}
+      objectReference: {fileID: 11400000, guid: 6e1ed2d881004afeb7a803aeb572bb28, type: 2}
     - target: {fileID: 7427843409409698422, guid: 664b32427d1928e41aaeb95318ebc346, type: 3}
       propertyPath: m_Name
-      value: ScatterDebugHud
+      value: DebugHud
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

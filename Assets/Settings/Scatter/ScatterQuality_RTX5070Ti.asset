@@ -19,7 +19,6 @@ MonoBehaviour:
   - 200
   _maxShadowMode: 2
   _generationBudgetChunksPerFrame: 4
-  _frameTimeTargetMs: 8.3
   _scatterGpuBudgetMs: 2
   _generationGpuBudgetMs: 0.3
   _scatterCpuMainBudgetMs: 0.5

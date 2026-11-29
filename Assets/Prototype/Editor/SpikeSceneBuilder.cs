@@ -1,4 +1,5 @@
-using Scatter.Diagnostics;
+using GaiaGames.Diagnostics;
+using Scatter;
 using Scatter.Rendering.Spike;
 using UnityEditor;
 using UnityEditor.Rendering;
@@ -18,6 +19,13 @@ namespace Prototype.Editor
         private const string ResourcesFolder = "Packages/com.gaiagames.scatter/Runtime/Rendering/Spike/Resources";
         private const string ResourcesPath = ResourcesFolder + "/" + ScatterSpikeResources.ResourceName + ".asset";
         private const string TemplateScenePath = "Assets/Scenes/Bootstrap.unity";
+
+        // Scatter tiers of Unity quality levels 0 and 1: their budgets are red in the HUD's Scatter group.
+        private static readonly string[] s_QualityPaths =
+        {
+            "Assets/Settings/Scatter/ScatterQuality_RTX3060Ti.asset",
+            "Assets/Settings/Scatter/ScatterQuality_RTX5070Ti.asset",
+        };
         private const string SpikeScenePath = "Assets/Scenes/Spike_Draw.unity";
         private const float GroundScale = 15f; // Unity plane: 10 m, so 150 m = the spike area.
 
@@ -86,8 +94,15 @@ namespace Prototype.Editor
             var serialized = new SerializedObject(spike);
             serialized.FindProperty("_resources").objectReferenceValue = resources;
             serialized.FindProperty("_cullCamera").objectReferenceValue = Camera.main;
-            var hud = Object.FindAnyObjectByType<ScatterDebugHud>();
+            var hud = Object.FindAnyObjectByType<DebugHud>();
             serialized.FindProperty("_hud").objectReferenceValue = hud;
+            SerializedProperty qualities = serialized.FindProperty("_qualityPerLevel");
+            qualities.arraySize = s_QualityPaths.Length;
+            for (int i = 0; i < s_QualityPaths.Length; i++)
+            {
+                qualities.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<ScatterQuality>(s_QualityPaths[i]);
+            }
+
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             var benchmark = spike.GetComponent<SpikeBenchmark>();

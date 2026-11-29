@@ -107,7 +107,7 @@ namespace Scatter.Tests.Rendering.Spike
 
                 for (int i = 0; i < 4; i++)
                 {
-                    runner.Step(default, Scatter.Diagnostics.ScatterStageTimings.NotMeasured);
+                    runner.Step(default, Scatter.Diagnostics.ScatterStageTimings.NotMeasured, GaiaGames.Diagnostics.UrpPassTimes.NotMeasured);
                     Assert.That(system.Config.ObjectsEnabled, Is.EqualTo(objectsEnabled), $"Step {i}.");
                 }
             }

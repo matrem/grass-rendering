@@ -1,4 +1,4 @@
-using Scatter.Diagnostics;
+using GaiaGames.Diagnostics;
 
 namespace Scatter.Rendering.Spike
 {

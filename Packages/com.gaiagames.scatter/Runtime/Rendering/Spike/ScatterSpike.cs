@@ -1,4 +1,5 @@
 using System.Text;
+using GaiaGames.Diagnostics;
 using Scatter.Diagnostics;
 using UnityEngine;
 #if SCATTER_INPUT_SYSTEM
@@ -9,7 +10,7 @@ namespace Scatter.Rendering.Spike
 {
     /// <summary>
     /// Scene driver of the Phase 1 spike (scene Spike_Draw): holds the settings, handles the keys and feeds the debug
-    /// HUD. Thin MonoBehaviour: the work is done by <see cref="ScatterSpikeSystem"/>, which it creates in
+    /// HUD through a <see cref="ScatterHudSection"/>, registered with the HUD while enabled. Thin MonoBehaviour: the work is done by <see cref="ScatterSpikeSystem"/>, which it creates in
     /// <c>OnEnable</c> (all GPU buffers, materials and draws) and disposes in <c>OnDisable</c>.
     /// Every frame, <c>LateUpdate</c> runs the system once for the cull camera (see the steps there).
     /// Keys: F3 blade draw type, F4 region offset mode, F5 blade count, F6 K, F7 objects, F8 debug view (SpikeDebugView), F9 backend,
@@ -30,8 +31,11 @@ namespace Scatter.Rendering.Spike
         [SerializeField, Tooltip("Camera the cull runs for. Empty: Camera.main at enable.")]
         private Camera _cullCamera;
 
-        [SerializeField, Tooltip("Debug HUD receiving the timings and the spike state (optional).")]
-        private ScatterDebugHud _hud;
+        [SerializeField, Tooltip("Debug HUD (diagnostics package) showing the timings and the spike state (optional).")]
+        private DebugHud _hud;
+
+        [SerializeField, Tooltip("Scatter quality per Unity quality level (index = level): its budgets are shown in red in the HUD's Scatter group.")]
+        private ScatterQuality[] _qualityPerLevel = global::System.Array.Empty<ScatterQuality>();
 
         [Header("Content")]
         [SerializeField, Tooltip("Blade counts cycled with F5 (blades). The largest sizes the GPU buffers.")]
@@ -120,14 +124,19 @@ namespace Scatter.Rendering.Spike
         private SpikeDebugView _debugView;
         private float _nextStatsTime;
         private UrpPassTimings _passTimings;
+        private UrpPassTimes _passTimes = UrpPassTimes.NotMeasured;
         private ScatterStageTimings _timings = ScatterStageTimings.NotMeasured;
+        private ScatterHudSection _hudSection;
 
         public ScatterSpikeSystem System => _system;
 
         public Camera CullCamera => _cullCamera;
 
-        /// <summary>Timings of the last frame: spike CPU, cull GPU and URP pass GPU times (NaN = not measured).</summary>
-        public ScatterStageTimings Timings => _timings;
+        /// <summary>Timings of the last frame: spike CPU and cull GPU times (NaN = not measured).</summary>
+        internal ScatterStageTimings Timings => _timings;
+
+        /// <summary>URP pass GPU times of the last frame (NaN = not measured), for the benchmark.</summary>
+        internal UrpPassTimes PassTimes => _passTimes;
 
         /// <summary>Requests the debug counters readback even when the HUD is hidden (benchmark).</summary>
         public bool ForceStatsReadback { get; set; }
@@ -172,6 +181,12 @@ namespace Scatter.Rendering.Spike
             config.ShadowCasters = _shadowCasters;
             _system = new ScatterSpikeSystem(_resources, config);
             _passTimings = new UrpPassTimings();
+            _hudSection = new ScatterHudSection();
+            if (_hud != null)
+            {
+                _hud.Register(_hudSection);
+            }
+
             Shader.SetGlobalFloat(s_DebugView, 0f);
             UpdateStatus();
         }
@@ -185,9 +200,10 @@ namespace Scatter.Rendering.Spike
             Shader.SetGlobalFloat(s_DebugView, 0f);
             if (_hud != null)
             {
-                _hud.StatusText = null;
-                _hud.StageTimings = ScatterStageTimings.NotMeasured;
+                _hud.Unregister(_hudSection);
             }
+
+            _hudSection = null;
         }
 
         private void OnValidate()
@@ -212,8 +228,10 @@ namespace Scatter.Rendering.Spike
         //    benchmark forces it;
         // 3. ScatterSpikeSystem.Tick: records and executes the cull for the cull camera; the draws follow when Unity
         //    renders the frame;
-        // 4. timings for the HUD: CPU time of Tick, GPU time of the cull and of URP's passes (a few frames late);
-        // 5. HUD status text, only when the counters were asked for and the HUD is visible (allocates a string).
+        // 4. timings: CPU time of Tick and GPU time of the cull for the HUD section, URP's pass times for the benchmark
+        //    (GPU times are a few frames late);
+        // 5. HUD section: the timings, the quality tier of the current level, and the status text, only when the
+        //    counters were asked for and the HUD is visible (allocates a string).
         private void LateUpdate()
         {
             // 1. Keys.
@@ -234,12 +252,13 @@ namespace Scatter.Rendering.Spike
             _timings = ScatterStageTimings.NotMeasured;
             _timings.CpuMainMs = _system.TickCpuMs;
             _timings.CullGpuMs = _system.Config.ScatterEnabled ? _system.CullGpuMs : float.NaN;
-            _passTimings.Fill(ref _timings);
+            _passTimings.Fill(ref _passTimes);
 
-            // 5. HUD.
+            // 5. HUD section. The HUD reads it from its own Update (this frame or the next one, by script order).
             if (_hud != null)
             {
-                _hud.StageTimings = _timings;
+                _hudSection.Timings = _timings;
+                _hudSection.Quality = ScatterQuality.ForQualityLevel(_qualityPerLevel, QualitySettings.GetQualityLevel());
                 if (readStats && hudVisible)
                 {
                     UpdateStatus();
@@ -376,7 +395,7 @@ namespace Scatter.Rendering.Spike
                 _status.Append("</color>");
             }
 
-            _hud.StatusText = _status.ToString();
+            _hudSection.StatusText = _status.ToString();
         }
 
         private void AppendFalloff(in ScatterSpikeConfig config)
