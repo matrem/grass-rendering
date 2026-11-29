@@ -10,6 +10,7 @@ namespace GaiaGames.Diagnostics
     {
         private readonly CsvLogger _logger;
 
+        /// <summary>A row over the logger's current row; created by the HUD for each frame of a recording.</summary>
         public CsvRow(CsvLogger logger)
         {
             _logger = logger;

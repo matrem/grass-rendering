@@ -13,6 +13,7 @@ namespace GaiaGames.Diagnostics
     {
         private readonly List<string> _names = new List<string>(32);
 
+        /// <summary>Number of columns added since the last <see cref="Clear"/>.</summary>
         public int Count => _names.Count;
 
         /// <summary>
@@ -27,8 +28,10 @@ namespace GaiaGames.Diagnostics
             return _names.Count - 1;
         }
 
+        /// <summary>Name of a column, by the index <see cref="Add"/> returned.</summary>
         public string this[int column] => _names[column];
 
+        /// <summary>Removes every column, before a new layout (the HUD calls it when a recording starts).</summary>
         public void Clear()
         {
             _names.Clear();

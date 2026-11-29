@@ -25,6 +25,7 @@ namespace GaiaGames.Diagnostics
         /// <summary>Motion vectors pass (only when motion vectors are on, for example with TAA or STP). Editor only.</summary>
         public float MotionVectorsGpuMs;
 
+        /// <summary>Every time NaN ("not measured"): the value to start from before <see cref="UrpPassTimings.Fill"/>.</summary>
         public static UrpPassTimes NotMeasured => new UrpPassTimes
         {
             CameraGpuMs = float.NaN,

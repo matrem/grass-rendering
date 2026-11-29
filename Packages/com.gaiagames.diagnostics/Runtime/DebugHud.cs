@@ -115,6 +115,7 @@ namespace GaiaGames.Diagnostics
             }
         }
 
+        /// <summary>True while a CSV recording is on (<see cref="StartRecording"/> to <see cref="StopRecording"/>).</summary>
         public bool IsRecording => _recording;
 
         /// <summary>True while the HUD measures: enabled, and visible or recording. False while it sleeps.</summary>

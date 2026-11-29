@@ -18,7 +18,7 @@ The other documents of the repository:
 
 Current state: **Phase 1 done** (spikes), **Phase 1b done** (cost investigation), **Phase 1c implemented** (diagnostics package, waiting for its review); next: Phase 2 (core pipeline). On top of the Phase 0 skeleton (debug tools, quality tiers, bootstrap scene, tests, build script), the BRG draw spike draws millions of blades and small rocks with three draw command types, with the Phase 1b cost levers: density falloff, widening and shadow caster presets. The spike code is replaced in Phase 2.
 
-Contents: [1. What is built](#1-what-is-built) · [2. Repository layout](#2-repository-layout) · [3. Assemblies](#3-assemblies) · [4. Prototype content](#4-prototype-content) · [5. Project settings that matter](#5-project-settings-that-matter) · [6. Tests](#6-tests) · [7. Building](#7-building) · [8. Known issues](#8-known-issues) · [9. Keeping this guide up to date](#9-keeping-this-guide-up-to-date)
+Contents: [1. What is built](#1-what-is-built) · [2. Repository layout](#2-repository-layout) · [3. Assemblies](#3-assemblies) · [4. Prototype content](#4-prototype-content) · [5. Project settings that matter](#5-project-settings-that-matter) · [6. Tests](#6-tests) · [7. Building and the API documentation](#7-building-and-the-api-documentation) · [8. Known issues](#8-known-issues) · [9. Keeping this guide up to date](#9-keeping-this-guide-up-to-date)
 
 ---
 
@@ -48,6 +48,7 @@ Packages/com.gaiagames.diagnostics/    The debug HUD, CSV logger and timings, as
 Packages/com.gaiagames.scatter/        The scatter system, as an embedded package (contents: package internals); depends on diagnostics
   README.md                            For users of the package: requirements, install, quick start (same in both packages)
   Documentation~/Manual/               For users: how to use each part
+  Documentation~/Api/                  For users: the public API, generated from the /// comments (Tools/ApiDocs)
   Documentation~/Internals/            For maintainers: how it works inside
 Assets/
   Prototype/                           Assembly Prototype: FlyCamera
@@ -61,7 +62,9 @@ Assets/
 Docs/                                  Design, this guide, coding rules, git workflow
 Docs/Implementation/                   Implementation plan: README (progress, rules), one file per phase
 Docs/Measurements/                     Benchmark CSVs and probe reports, one folder per phase, with a README
-Builds/                                Player builds (ignored by git)
+Tools/ApiDocs/                         Generator of the packages' API reference (DocFX): config, filter, script
+dotnet-tools.json                      .NET local tools of the repository: DocFX, pinned
+Builds/                                Player builds, and the API generator's work files (ignored by git)
 ```
 
 **Rule:** everything that is part of the scatter system goes in the scatter package, and the debug HUD and generic measuring tools in the diagnostics package. Content used only by the prototype (mock terrain, test scenes, player) goes in `Assets`. The package never references `Assets`.
@@ -162,11 +165,17 @@ How to run them: **Window > General > Test Runner** in the Editor (**Run all in 
 
 ---
 
-## 7. Building
+## 7. Building and the API documentation
 
 **Scatter Prototype > Build Windows Player** in the Editor, or `Prototype.Editor.PrototypeBuild.BuildWindows` from the command line ([README](../README.md#command-line)). It builds the enabled scenes of the build settings into `Builds/Windows/GrassRendering.exe` and exits with code 1 in batch mode if the build fails.
 
 **Scatter Prototype > Build Spike Development Player** (`Prototype.Editor.PrototypeBuild.BuildSpikeDevelopment`): a development build of `Spike_Draw` alone, in `Builds/WindowsSpikeDevelopment`. The Frame Debugger and the Profiler of the Editor can attach to it (target dropdown at the top of their window). The spike benchmark flags are listed in the [spike internals](../Packages/com.gaiagames.scatter/Documentation~/Internals/Spike.md#benchmark).
+
+**API reference** (`Tools/ApiDocs`): each package's public API, generated from the `///` comments with [DocFX](https://dotnet.github.io/docfx/) as Markdown, and committed in `Documentation~/Api` of the package (one page per type, a `README.md` index). It reads on GitHub, in an IDE and inside the package. The Phase 1 spike namespace is left out (`filterConfig.yml`): it is test code that will be removed.
+- **When:** after a change to a public type or member, or to its `///` comment, run `./Tools/ApiDocs/Build-ApiDocs.ps1` (PowerShell 7) and commit `Documentation~/Api` with the code. `-Check` writes nothing and fails (exit code 1) when the pages are out of date, with the list of pages. The Unity Editor may stay open.
+- **Needs:** the .NET SDK, and the project opened in Unity once (it reads the compiled packages of `Library/ScriptAssemblies`). The Unity install is found from Unity Hub, or given with `-UnityEditorPath`.
+- **What it does:** restores DocFX (version pinned in `dotnet-tools.json`), copies the Unity reference assemblies into `Builds/ApiDocs/references`, writes `Tools/ApiDocs/docfx.local.json` (ignored by git), runs DocFX, then turns its output into GitHub Markdown: `<see cref>` become links to the page and member (or code text for a Unity or .NET type), links between the two packages are relative paths, and the "Inherited Members" lists of Unity base classes are dropped.
+- **Warnings:** DocFX's own, and every **public member without a `///` summary** (CodingRules 6).
 
 ---
 

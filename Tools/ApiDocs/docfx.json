@@ -1,0 +1,35 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dotnet/docfx/main/schemas/docfx.schema.json",
+  "metadata": [
+    {
+      "src": [
+        {
+          "src": "../../Packages/com.gaiagames.diagnostics",
+          "files": [ "Runtime/**/*.cs", "Editor/**/*.cs" ]
+        }
+      ],
+      "dest": "../../Builds/ApiDocs/markdown/com.gaiagames.diagnostics",
+      "outputFormat": "markdown",
+      "references": [],
+      "namespaceLayout": "flattened",
+      "memberLayout": "samePage",
+      "enumSortOrder": "declaringOrder"
+    },
+    {
+      "src": [
+        {
+          "src": "../../Packages/com.gaiagames.scatter",
+          "files": [ "Runtime/**/*.cs", "Editor/**/*.cs" ]
+        }
+      ],
+      "dest": "../../Builds/ApiDocs/markdown/com.gaiagames.scatter",
+      "outputFormat": "markdown",
+      "properties": { "AllowUnsafeBlocks": "true" },
+      "filter": "filterConfig.yml",
+      "references": [],
+      "namespaceLayout": "flattened",
+      "memberLayout": "samePage",
+      "enumSortOrder": "declaringOrder"
+    }
+  ]
+}

@@ -30,7 +30,10 @@ The package has **no dependency on any terrain code**: a terrain connects throug
 2. Give that HUD and your quality tier assets to the scatter driver (today only the test code of the spike scene): the scatter adds its own group to the HUD ([Scatter in the debug HUD](Documentation~/Manual/DebugHud.md)).
 3. Press Play: **F1** shows or hides the HUD, **F2** starts or stops CSV recording.
 
-## Manual
+## Documentation
+
+- **[API reference](Documentation~/Api/README.md)**: every public type and member, generated from the code comments.
+- **Manual**, by task:
 
 | To... | Read |
 |---|---|

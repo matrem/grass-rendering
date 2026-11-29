@@ -1,6 +1,6 @@
 # Quality tiers
 
-Part of the [GPU Scatter manual](../../README.md#manual).
+Part of the [GPU Scatter manual](../../README.md#documentation).
 
 A quality tier is the set of scatter settings for one class of GPU: how dense the scatter is, how far it goes, which shadows it casts, and the time budgets of the scatter that the debug HUD checks. The whole-frame target is not a scatter setting: it is in the Diagnostics package's Diagnostics Targets assets. Each Unity quality level uses one tier.
 

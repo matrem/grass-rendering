@@ -16,6 +16,7 @@ namespace GaiaGames.Diagnostics
         private int _count;
         private int _next;
 
+        /// <summary>Allocates room for the last <paramref name="capacityFrames"/> values. Call at startup.</summary>
         public FrameTimeHistory(int capacityFrames)
         {
             Debug.Assert(capacityFrames > 0, "FrameTimeHistory needs a positive capacity.");
@@ -23,9 +24,13 @@ namespace GaiaGames.Diagnostics
             _scratchMs = new float[capacityFrames];
         }
 
+        /// <summary>Values held, up to <see cref="CapacityFrames"/>.</summary>
         public int Count => _count;
+
+        /// <summary>Values kept; past it, each new value replaces the oldest.</summary>
         public int CapacityFrames => _samplesMs.Length;
 
+        /// <summary>Adds a value, in milliseconds. Does not allocate.</summary>
         public void Add(float frameTimeMs)
         {
             _samplesMs[_next] = frameTimeMs;
@@ -36,12 +41,14 @@ namespace GaiaGames.Diagnostics
             }
         }
 
+        /// <summary>Removes every value.</summary>
         public void Clear()
         {
             _count = 0;
             _next = 0;
         }
 
+        /// <summary>Average of the values held, in milliseconds; 0 when empty. Does not allocate.</summary>
         public float AverageMs()
         {
             if (_count == 0)
@@ -58,6 +65,7 @@ namespace GaiaGames.Diagnostics
             return sumMs / _count;
         }
 
+        /// <summary>Largest value held, in milliseconds; 0 when empty. Does not allocate.</summary>
         public float WorstMs()
         {
             float worstMs = 0f;

@@ -27,7 +27,10 @@ Other systems add their own values: a **HUD section** is a small class that adds
 2. Optional: create one **Diagnostics Targets** asset per class of hardware and fill **Targets Per Quality Level** of the **Debug Hud** component ([Debug HUD: targets](Documentation~/Manual/DebugHud.md#targets)).
 3. Press Play: **F1** shows or hides the HUD, **F2** starts or stops CSV recording.
 
-## Manual
+## Documentation
+
+- **[API reference](Documentation~/Api/README.md)**: every public type and member, generated from the code comments.
+- **Manual**, by task:
 
 | To... | Read |
 |---|---|

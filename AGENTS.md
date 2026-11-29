@@ -22,6 +22,7 @@ Before any work, read these documents:
   - record deviations and findings in a **Notes** list at the end of the phase file;
   - if a design decision changes, update the design section and its row in design 16.1. Do not reopen a 16.1 decision without new facts; ask the user first;
   - update the package `README.md` and `Documentation~/Manual` (of each package touched: scatter, diagnostics) when the package's requirements (project settings, dependencies), contents or usage change: it is what a project importing the package reads;
+  - after a change to a public type, member or `///` comment, run `Tools/ApiDocs/Build-ApiDocs.ps1` and commit the `Documentation~/Api` of the package (`-Check` tells whether it is up to date);
   - update `Documentation~/Internals` when the package's classes, frame workflow, data flow or Unity APIs change;
   - update `Docs/ProjectGuide.md` when the prototype repository changes (layout, scenes, settings, tests, builds), and the status line of `README.md` when a phase changes.
 - Use the vocabulary of design section 2 in code, comments and documents (chunk, cluster, ring, block, arena, rank, packed blade...). Add new terms to the vocabulary.

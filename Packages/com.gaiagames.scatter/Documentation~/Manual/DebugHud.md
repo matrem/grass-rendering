@@ -1,6 +1,6 @@
 # Scatter in the debug HUD
 
-Part of the [GPU Scatter manual](../../README.md#manual).
+Part of the [GPU Scatter manual](../../README.md#documentation).
 
 The debug HUD comes from the **Diagnostics** package (`com.gaiagames.diagnostics`): frame times, GC allocation, URP pass times and CSV recording are described in its [Debug HUD manual](../../../com.gaiagames.diagnostics/Documentation~/Manual/DebugHud.md). The scatter adds one group, **Scatter**, to that HUD, and its columns to the CSV.
 

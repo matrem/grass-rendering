@@ -1,6 +1,6 @@
 # Debug HUD
 
-Part of the [Diagnostics manual](../../README.md#manual).
+Part of the [Diagnostics manual](../../README.md#documentation).
 
 The debug HUD shows, on screen, how long each frame takes, where the GPU time goes in URP, and the values other systems add. It can also record the same values to a CSV file, one row per frame, for later analysis.
 

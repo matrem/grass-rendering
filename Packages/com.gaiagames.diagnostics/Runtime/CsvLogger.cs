@@ -29,8 +29,13 @@ namespace GaiaGames.Diagnostics
             SetColumns(columnNames);
         }
 
+        /// <summary>Number of columns of each row.</summary>
         public int ColumnCount => _columnNames.Length;
+
+        /// <summary>Rows the buffer holds; rows past it are dropped and counted in <see cref="DroppedRows"/>.</summary>
         public int CapacityRows => _capacityRows;
+
+        /// <summary>Rows recorded since the last <see cref="Clear"/>.</summary>
         public int RowCount => _rowCount;
 
         /// <summary>Rows not recorded because the buffer was full.</summary>
@@ -59,6 +64,7 @@ namespace GaiaGames.Diagnostics
             Clear();
         }
 
+        /// <summary>Starts a row: every cell starts empty (NaN). Then <see cref="Set"/> each column, then <see cref="EndRow"/>. Does not allocate.</summary>
         public void BeginRow()
         {
             Debug.Assert(!_rowOpen, "BeginRow called twice without EndRow.");
@@ -78,6 +84,7 @@ namespace GaiaGames.Diagnostics
             }
         }
 
+        /// <summary>Sets one cell of the current row; NaN writes an empty cell. Does not allocate.</summary>
         public void Set(int column, double value)
         {
             Debug.Assert(_rowOpen, "Set called outside BeginRow/EndRow.");
@@ -90,6 +97,7 @@ namespace GaiaGames.Diagnostics
             _values[_rowCount * _columnNames.Length + column] = value;
         }
 
+        /// <summary>Ends the current row. Does not allocate.</summary>
         public void EndRow()
         {
             Debug.Assert(_rowOpen, "EndRow called without BeginRow.");
@@ -100,6 +108,7 @@ namespace GaiaGames.Diagnostics
             }
         }
 
+        /// <summary>Removes every row and resets <see cref="DroppedRows"/>; the columns stay.</summary>
         public void Clear()
         {
             _rowCount = 0;

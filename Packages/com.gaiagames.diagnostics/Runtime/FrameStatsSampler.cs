@@ -21,6 +21,10 @@ namespace GaiaGames.Diagnostics
         private ProfilerRecorder _gcAllocatedInFrame;
         private FrameStats _latest;
 
+        /// <summary>
+        /// Allocates the history of the last <paramref name="historyFrames"/> frame times and starts the GC counter
+        /// recorder. Create it when you start measuring and dispose it when you stop.
+        /// </summary>
         public FrameStatsSampler(int historyFrames)
         {
             _history = new FrameTimeHistory(historyFrames);

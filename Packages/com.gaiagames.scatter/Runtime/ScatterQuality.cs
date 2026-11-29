@@ -35,18 +35,33 @@ namespace GaiaGames.Scatter
         [SerializeField, Min(0.05f), Tooltip("Scatter CPU main-thread time budget, in milliseconds.")]
         private float _scatterCpuMainBudgetMs = 0.5f;
 
+        /// <summary>Multiplier applied to the density of every layer (unitless).</summary>
         public float DensityMultiplier => _densityMultiplier;
+
+        /// <summary>Highest shadow mode any layer may use on this tier (design 7).</summary>
         public ScatterShadowMode MaxShadowMode => _maxShadowMode;
+
+        /// <summary>Maximum number of chunk generations dispatched per frame (design 5.1).</summary>
         public int GenerationBudgetChunksPerFrame => _generationBudgetChunksPerFrame;
+
+        /// <summary>
+        /// Scatter GPU time budget (generation, cull and all passes), in milliseconds. Not checked yet (Phase 2).
+        /// </summary>
         public float ScatterGpuBudgetMs => _scatterGpuBudgetMs;
+
+        /// <summary>Generation GPU time budget in any single frame, in milliseconds.</summary>
         public float GenerationGpuBudgetMs => _generationGpuBudgetMs;
+
+        /// <summary>Scatter CPU main-thread time budget, in milliseconds.</summary>
         public float ScatterCpuMainBudgetMs => _scatterCpuMainBudgetMs;
 
+        /// <summary>Number of rings (design 5.3).</summary>
         public int RingCount => _ringOuterDistancesMeters.Length;
 
         /// <summary>Scatter range: outer distance of the last ring, in meters.</summary>
         public float ScatterRangeMeters => _ringOuterDistancesMeters[_ringOuterDistancesMeters.Length - 1];
 
+        /// <summary>Outer distance of a ring, in meters (ring 0 is the nearest).</summary>
         public float GetRingOuterDistanceMeters(int ring)
         {
             return _ringOuterDistancesMeters[ring];

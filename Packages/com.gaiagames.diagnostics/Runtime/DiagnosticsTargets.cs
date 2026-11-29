@@ -35,12 +35,31 @@ namespace GaiaGames.Diagnostics
         [SerializeField, Min(0f), Tooltip("Motion vectors pass, in milliseconds. Measured in the Editor only.")]
         private float _motionVectorsGpuLimitMs;
 
+        /// <summary>Whole-frame time target, in milliseconds (16.7 = 60 FPS); 0 = no target.</summary>
         public float FrameTimeTargetMs => _frameTimeTargetMs;
+
+        /// <summary>GPU limit of everything URP renders for the camera, in milliseconds; 0 = no limit.</summary>
         public float CameraGpuLimitMs => _cameraGpuLimitMs;
+
+        /// <summary>GPU limit of the main light shadow maps, in milliseconds; 0 = no limit.</summary>
         public float ShadowsGpuLimitMs => _shadowsGpuLimitMs;
+
+        /// <summary>GPU limit of SSAO, in milliseconds; 0 = no limit.</summary>
         public float SsaoGpuLimitMs => _ssaoGpuLimitMs;
+
+        /// <summary>
+        /// GPU limit of the depth (DepthNormals) prepass, in milliseconds; 0 = no limit. Measured in the Editor only.
+        /// </summary>
         public float DepthGpuLimitMs => _depthGpuLimitMs;
+
+        /// <summary>
+        /// GPU limit of the opaque colour pass, in milliseconds; 0 = no limit. Measured in the Editor only.
+        /// </summary>
         public float ColourGpuLimitMs => _colourGpuLimitMs;
+
+        /// <summary>
+        /// GPU limit of the motion vectors pass, in milliseconds; 0 = no limit. Measured in the Editor only.
+        /// </summary>
         public float MotionVectorsGpuLimitMs => _motionVectorsGpuLimitMs;
 
         /// <summary>

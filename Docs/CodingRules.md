@@ -95,11 +95,12 @@ How it is checked:
 | Content | Place |
 |---|---|
 | What to install, set up, call, and what the user sees | Package `README.md` (entry point) and `Documentation~/Manual` |
+| The public API: types, members, units (generated from the `///` comments, never edited by hand) | `Documentation~/Api` (`Tools/ApiDocs/Build-ApiDocs.ps1`) |
 | How the package works inside: classes, frame workflow, data flow, Unity APIs used | `Documentation~/Internals` |
 | What is built and why | Design document |
 | The prototype repository (scenes, mock terrain, builds, measurements) | `Docs/ProjectGuide.md` |
 
-Each package (scatter, diagnostics) has its own `README.md`, `Documentation~/Manual` and `Documentation~/Internals`; a page may link to the other package's page of the same kind. A Manual page never links into Internals: if a user needs an internal to use the package, the usage is wrong. `Documentation~` ends with `~`, so Unity does not import it as assets, but it travels with the package.
+Each package (scatter, diagnostics) has its own `README.md`, `Documentation~/Manual`, `Documentation~/Api` (generated) and `Documentation~/Internals`; a page may link to the other package's page of the same kind. A Manual page never links into Internals: if a user needs an internal to use the package, the usage is wrong. `Documentation~` ends with `~`, so Unity does not import it as assets, but it travels with the package.
 
 **In the code.**
 - **Every class and struct** has a `///` summary: its role, who creates and owns it, its lifetime (created at startup, per settings change...), and when it runs (every frame from `Tick`, from a Unity callback...). `public` summaries are written for the user; `internal` ones for the maintainer.
@@ -110,6 +111,7 @@ Each package (scatter, diagnostics) has its own `README.md`, `Documentation~/Man
   - values that arrive late (GPU timings, readback counters): how many frames late.
 - **Unity APIs.** The first use of a non-trivial Unity API in a file has a short comment and the name of its entry in `Documentation~/Internals/UnityConcepts.md`: `// ProfilingScope: GPU marker around the cull (UnityConcepts: Profiling markers).` A new API gets its entry in the same change.
 - **HLSL.** Every kernel and every shader pass has a header comment: what it computes, the thread mapping (one thread per...), the buffers and globals it reads and writes, and the C# class that dispatches or draws it.
+- **Public API.** The `///` summaries of `public` types and members are the package's API reference: `Tools/ApiDocs/Build-ApiDocs.ps1` generates them as Markdown into `Documentation~/Api`, committed with the code, and lists every public member without a summary as a warning. Write them for the user (what it is, the unit, when to call it, whether it allocates). After a change to a public type, member or comment, run the script and commit `Documentation~/Api` in the same change; `-Check` tells whether it is up to date.
 
 **Writing.** Short sentences, one idea each; the vocabulary of design 2; Mermaid diagrams top to bottom. Describe what the code does today, not what it did before.
 - A page of more than one screen (about 60 lines) with five sections or more starts with a **contents line**: `Contents: [Section](#section) · [Next section](#next-section)`, placed just before the first section. Update it when a section is added, renamed or removed.

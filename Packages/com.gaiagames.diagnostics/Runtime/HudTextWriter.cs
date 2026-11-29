@@ -13,8 +13,13 @@ namespace GaiaGames.Diagnostics
     /// </summary>
     public sealed class HudTextWriter
     {
+        /// <summary>Rich text tag that starts a value over its limit (red).</summary>
         public const string RedTag = "<color=#FF5050>";
+
+        /// <summary>Rich text tag that ends <see cref="RedTag"/>.</summary>
         public const string EndColourTag = "</color>";
+
+        /// <summary>Text shown for a value not measured (NaN).</summary>
         public const string NotMeasured = "-";
 
         private readonly StringBuilder _builder = new StringBuilder(2048);
@@ -28,6 +33,7 @@ namespace GaiaGames.Diagnostics
         /// <summary>The text so far, for what the helpers do not cover. Rich text tags are allowed.</summary>
         public StringBuilder Builder => _builder;
 
+        /// <summary>Empties the text; the HUD calls it before each rebuild.</summary>
         public void Clear()
         {
             _builder.Clear();
@@ -47,6 +53,7 @@ namespace GaiaGames.Diagnostics
             return this;
         }
 
+        /// <summary>Appends text as it is (rich text tags allowed). Does not allocate.</summary>
         public HudTextWriter Append(string text)
         {
             _builder.Append(text);

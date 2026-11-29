@@ -29,8 +29,10 @@ namespace GaiaGames.Diagnostics
         private int[] _framesWithSample;
         private int _frames;
 
+        /// <summary>Markers recorded since <see cref="Start"/>: every Render marker the build knows.</summary>
         public int MarkerCount => _recorders.Count;
 
+        /// <summary>Frames sampled since <see cref="Start"/>.</summary>
         public int FrameCount => _frames;
 
         /// <summary>Creates the recorders. Call once the frame has rendered at least once.</summary>

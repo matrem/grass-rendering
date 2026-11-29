@@ -11,21 +11,29 @@ namespace GaiaGames.Diagnostics
     /// main light shadows, SSAO); the Render Graph pass markers (depth, colour, motion vectors) have one in the Editor
     /// only, whatever the graphics threading mode. Editor and development players only (profiler markers); NaN when
     /// not measured.
-    /// Create one at startup, call <see cref="Fill"/> once per frame, dispose it at the end. Several instances can live
-    /// at once (the HUD's "URP passes" group and a benchmark, for example): they share one set of samplers, recording
-    /// from the first instance created until the last one is disposed. A GPU time is reported a few frames after the
-    /// GPU ran the pass (UnityConcepts: Profiling markers).
+    /// Create one when you start measuring, call <see cref="Fill"/> once per frame, dispose it when you stop. Several
+    /// instances can live at once (the HUD's "URP passes" group and a benchmark, for example): they share one set of
+    /// samplers, recording from the first instance created until the last one is disposed. A GPU time is reported a
+    /// few frames after the GPU ran the pass (UnityConcepts: Profiling markers).
     /// </summary>
     public sealed class UrpPassTimings : IDisposable
     {
-        // Measured in players and in the Editor (URP 17.6).
+        /// <summary>URP marker of everything rendered for the camera; measured in players and in the Editor.</summary>
         public const string CameraMarker = "ExecuteRenderGraph";
+
+        /// <summary>URP marker of the main light shadow maps; measured in players and in the Editor.</summary>
         public const string ShadowsMarker = "MainLightShadow";
+
+        /// <summary>URP marker of SSAO; measured in players and in the Editor.</summary>
         public const string SsaoMarker = "SSAO";
 
-        // Render Graph pass markers: measured in the Editor only.
+        /// <summary>Render Graph marker of the depth (DepthNormals) prepass; measured in the Editor only.</summary>
         public const string DepthMarker = "DrawDepthNormalPrepass";
+
+        /// <summary>Render Graph marker of the opaque colour pass; measured in the Editor only.</summary>
         public const string ColourMarker = "DrawOpaqueObjects";
+
+        /// <summary>Render Graph marker of the motion vectors pass; measured in the Editor only.</summary>
         public const string MotionVectorsMarker = "DrawMotionVectors";
 
         // Shared by every instance: one sampler per marker, so that disposing one instance cannot stop the recording
@@ -40,6 +48,10 @@ namespace GaiaGames.Diagnostics
 
         private bool _disposed;
 
+        /// <summary>
+        /// Starts measuring: the first instance creates the shared samplers and turns their recording on (GPU timestamp
+        /// queries around URP's passes). Allocates: create it when you start measuring, not every frame.
+        /// </summary>
         public UrpPassTimings()
         {
             if (s_InstanceCount++ > 0)

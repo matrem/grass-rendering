@@ -18,6 +18,7 @@ Prototype of a **GPU-driven procedural scatter system** (grass, flowers, moss, s
 | Understand how the debug HUD works inside, or extend it | [Diagnostics internals](Packages/com.gaiagames.diagnostics/Documentation~/Internals/README.md) |
 | Use the scatter package in another project | [Packages/com.gaiagames.scatter/README.md](Packages/com.gaiagames.scatter/README.md) and its Manual |
 | Use the debug HUD in another project, or add values to it | [Packages/com.gaiagames.diagnostics/README.md](Packages/com.gaiagames.diagnostics/README.md) and its Manual |
+| Look up the public API of a package | `Documentation~/Api/README.md` of the package ([diagnostics](Packages/com.gaiagames.diagnostics/Documentation~/Api/README.md), [scatter](Packages/com.gaiagames.scatter/Documentation~/Api/README.md)), generated from the code comments |
 | Understand the target architecture and why | [Docs/GrassPrototype_Design.md](Docs/GrassPrototype_Design.md) (section 2 is the vocabulary) |
 | Know what is done and what comes next | [Docs/Implementation/README.md](Docs/Implementation/README.md) (progress), one file per phase |
 | Write code or documentation in this project | [Docs/CodingRules.md](Docs/CodingRules.md) |
@@ -48,12 +49,13 @@ Packages/com.gaiagames.scatter/   The scatter system (embedded package, no depen
   Editor/                         Editor tools
   Shaders/                        Scatter shaders (from Phase 1)
   Tests/                          Edit Mode and Play Mode tests
-  Documentation~/                 Package documentation: Manual/ for users, Internals/ for maintainers
+  Documentation~/                 Package documentation: Manual/ and Api/ (generated) for users, Internals/ for maintainers
 Assets/Prototype/                 Prototype-only code: fly camera, build script (later: mock terrain, player)
 Assets/Scenes/                    Test scenes (Bootstrap, Spike_Draw)
 Assets/Settings/                  URP assets, the ScatterQuality and DiagnosticsTargets assets of each quality tier
 Docs/                             Design, project guide, coding rules, git workflow, measurements
 Docs/Implementation/              Implementation plan: progress and rules, one file per phase
+Tools/ApiDocs/                    Generator of the packages' API reference (DocFX, Markdown in Documentation~/Api)
 ```
 
 ## Command line
@@ -97,6 +99,13 @@ Invoke-UnityTests StandaloneWindows64
 ```powershell
 $run = Start-Process $unity -Wait -PassThru -ArgumentList "-batchmode", "-quit", "-projectPath", "`"$project`"", "-executeMethod", "Prototype.Editor.PrototypeBuild.BuildWindows", "-logFile", "`"$out\Build.log`""
 "Exit code $($run.ExitCode)"; Select-String -Path "$out\Build.log" -Pattern "^Build (Succeeded|Failed)"
+```
+
+**API reference.** Generates the public API of both packages as Markdown into `Documentation~/Api` of each package, with DocFX; commit it with the code. The Editor may stay open. Needs the .NET SDK. Prints the warnings (public members without a `///` summary). `-Check` writes nothing and fails (exit code 1) when the committed pages are out of date.
+
+```powershell
+& "$project\Tools\ApiDocs\Build-ApiDocs.ps1"          # write Documentation~/Api
+& "$project\Tools\ApiDocs\Build-ApiDocs.ps1" -Check   # only check that it is up to date
 ```
 
 To follow a run live, in a second terminal: `Get-Content "$out\Tests_EditMode.log" -Wait -Tail 20` (or the log of the run in progress).
